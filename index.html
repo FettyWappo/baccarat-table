@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0706">
+<title>Punto Banco Baccarat</title>
+<style>
+:root{
+  --cw:100px;--ch:140px;
+  --gold:#c9a24b;--gold2:#ecd592;--goldd:#8f7126;
+  --bg:#0b0706;--panel:#1a110e;--panel2:#261814;--line:rgba(201,162,75,.35);
+  --text:#f3eddb;--muted:#b9a593;
+  --pc:#2f6fd0;--bc:#c8312f;--tc:#2e9b5c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:72px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#2a1512 0%,#0b0706 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+.serif{font-family:Georgia,"Times New Roman",serif}
+#app{max-width:1000px;margin:0 auto;padding:0 12px 40px}
+
+/* header */
+.top{position:sticky;top:0;z-index:40;margin:0 -12px;padding:8px 12px;background:rgba(11,7,6,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top-inner{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.brand{font-family:Georgia,serif;font-size:19px;letter-spacing:.06em;color:var(--gold2);white-space:nowrap}
+.brand small{display:block;font-size:10px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;font-family:system-ui,sans-serif}
+.hud{display:flex;gap:6px;flex:1 1 auto;justify-content:center;min-width:0}
+.hud .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 12px;min-width:84px;text-align:center}
+.hud label{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hud b{font-size:17px;font-variant-numeric:tabular-nums;font-weight:650}
+.pos{color:#6fe39a}.neg{color:#ff8a80}
+.top-actions{display:flex;gap:6px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font-size:13px;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:#3a241e;border-color:var(--gold)}
+.btn.gold{background:linear-gradient(#e2c26c,#b88f2f);color:#2a1d02;border-color:#e8cf8a;font-weight:700}
+.btn.gold:hover:not(:disabled){background:linear-gradient(#eed283,#c79a36)}
+.btn.small{padding:5px 9px;font-size:12px}
+.short{display:none}
+html{scroll-padding-top:64px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#fff3cf;color:#3a2a00;padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:120;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* lower panels */
+.panels{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:16px}
+.card-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.card-panel h3{margin:0 0 8px;font-family:Georgia,serif;font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--gold2)}
+.road{display:grid;grid-template-rows:repeat(6,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;direction:ltr}
+.bead{position:relative;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;max-height:34px;max-width:34px;width:100%;margin:auto}
+.bead.P{background:var(--pc)}.bead.B{background:var(--bc)}.bead.T{background:var(--tc)}
+.bead.last{box-shadow:0 0 0 2px var(--gold2)}
+.bead i{position:absolute;width:7px;height:7px;border-radius:50%;border:1px solid #fff}
+.bead i.pp{left:-1px;top:-1px;background:#4aa3ff}.bead i.bp{right:-1px;bottom:-1px;background:#ff5a52}
+.road-key{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.road-key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.road-key .kp::before{background:var(--pc)}.road-key .kb::before{background:var(--bc)}.road-key .kt::before{background:var(--tc)}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.statgrid div{background:var(--panel2);border-radius:10px;padding:7px 10px}
+.statgrid label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.statgrid b{font-size:17px}.statgrid small{color:var(--muted);font-size:12px;margin-left:4px}
+
+details.rules{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0}
+details.rules summary{cursor:pointer;padding:12px 16px;font-family:Georgia,serif;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--gold2);list-style:none}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules summary::after{content:"+";float:right;font-size:18px;line-height:1}
+details.rules[open] summary::after{content:"-"}
+.rules-body{padding:0 18px 16px;font-size:14px;line-height:1.5;color:#eadfd2}
+.rules-body h4{margin:14px 0 4px;color:var(--gold2);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.rules-body table{border-collapse:collapse;margin:6px 0;font-size:13px;width:100%;max-width:560px}
+.rules-body th,.rules-body td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.rules-body th{background:var(--panel2);color:var(--gold2);font-weight:600}
+.rules-body ul{margin:4px 0;padding-left:20px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(6,3,2,.84);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.overlay.show{display:flex}
+.dlg{width:100%;max-width:min(470px,100%);background:linear-gradient(#2a1714,#170d0b);border:2px solid var(--gold);border-radius:20px;padding:22px 22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dlg h2{margin:0 0 4px;font-family:Georgia,serif;font-weight:400;font-size:24px;letter-spacing:.08em;color:var(--gold2);text-align:center}
+.dlg p{margin:4px 0 14px;color:var(--muted);text-align:center;font-size:14px}
+.dlg h5{margin:14px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.preset{padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:15px}
+.preset.sel{background:linear-gradient(#e2c26c,#b88f2f);color:#2a1d02;border-color:#ecd592}
+.field{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.field span{color:var(--gold2);font-weight:700}
+.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;padding:10px 0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2>*{min-width:0}
+.field input{width:100%}
+.dlg .go{display:flex;gap:10px;margin-top:18px}
+.dlg .go .btn{flex:1;padding:12px;font-size:16px}
+.err{color:#ffb4ab;font-size:13px;min-height:18px;text-align:center;margin-top:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(201,162,75,.18)}
+.opt small{display:block;color:var(--muted);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{background:var(--panel2);border:0;padding:7px 12px;font-size:13px}
+.seg button.sel{background:var(--gold);color:#2a1d02;font-weight:700}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#3a2a25;border-radius:99px;transition:.2s}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+i{background:var(--gold)}
+.switch input:checked+i::after{transform:translateX(20px)}
+
+/* ===== POV table stage ===== */
+.stage-wrap{position:relative;margin:10px auto 0;width:100%;overflow:hidden;border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse 80% 36% at 50% 0%,#2a1814 0%,#0c0706 52%)}
+.stage .bdv{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(80,40,28,.35),transparent 62%)}
+.felt-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.felt-svg .spot-hit{pointer-events:visiblePainted}
+.felt-svg .spot-hit{cursor:pointer;transition:filter .15s,opacity .15s}
+.felt-svg .spot-hit:hover{filter:brightness(1.25)}
+.felt-svg .spot-hit.win{filter:brightness(1.5) drop-shadow(0 0 8px #ffe9a8)}
+.felt-svg .off{cursor:default}
+.felt-svg text{pointer-events:none;font-family:Georgia,"Times New Roman",serif;font-weight:700}
+
+.sh-btn{white-space:nowrap;position:absolute;transform:translate(-50%,-50%);z-index:12;min-width:118px;padding:9px 16px;border-radius:12px;font:700 15px/1 Georgia,serif;letter-spacing:.08em;text-transform:uppercase;
+  color:#f6e7bf;background:linear-gradient(#2a1a10,#140b06);border:2px solid #c9a24b;box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,180,.25)}
+.sh-btn:disabled{opacity:.38}
+.sh-btn.live{animation:shPulse 1.4s ease-in-out infinite;color:#fff}
+@keyframes shPulse{0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 0 0 rgba(236,213,146,.0)}50%{box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 18px 4px rgba(236,213,146,.75)}}
+.tray,.shoe,.discard,.emblem{position:absolute;pointer-events:none}
+.shoe .cnt{position:absolute;left:0;right:0;top:100%;margin-top:3px;text-align:center;font-size:11px;color:#e9dcc0;text-shadow:0 1px 2px #000;white-space:nowrap}
+
+.zone{position:absolute;display:flex;justify-content:center;align-items:flex-start;gap:26px;transform:translateX(-50%);z-index:8}
+.zone.far{--cw:52px;--ch:73px}
+.zone.near{--cw:72px;--ch:101px}
+.zone.near.two{--cw:56px;--ch:78px}
+.stage.tall .zone.far{--cw:42px;--ch:59px}
+.stage.tall .zone.near{--cw:72px;--ch:101px}
+.stage.tall .zone.near.two{--cw:50px;--ch:70px}
+.stage.tall .zone{gap:16px}
+.hgroup{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hgroup .hh{display:flex;align-items:center;gap:7px;height:18px;font:700 12px/1 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:#f3e3b6;text-shadow:0 1px 2px #000}
+.hgroup .hh .who{font:600 9.5px/1 system-ui,sans-serif;letter-spacing:.1em;color:#d9c08a;opacity:.85}
+.hgroup .hh .tot{min-width:16px;padding:2px 6px;border-radius:7px;background:rgba(0,0,0,.45);border:1px solid rgba(201,162,75,.6);color:#ffe8a8;font:700 13px/1 system-ui,sans-serif;text-align:center}
+.hgroup .hh .tot:empty{display:none}
+.hgroup.winner .hh .tot{background:#c9a24b;color:#2a1d02;box-shadow:0 0 12px rgba(255,230,150,.9)}
+.slots{display:flex;gap:8px}
+.slot{position:relative;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.08);border:1.5px dashed rgba(236,213,146,.28)}
+.slot.third{margin-left:4px}
+.card{position:absolute;inset:-1.5px;border-radius:calc(var(--cw)*.08);background-size:100% 100%;background-repeat:no-repeat;
+  box-shadow:0 3px 9px rgba(0,0,0,.55);touch-action:none;user-select:none;-webkit-user-select:none}
+.card.third{transform:rotate(90deg)}
+.card.peelable{cursor:grab;animation:glow 1.5s ease-in-out infinite;z-index:5}
+.card.peelable:active{cursor:grabbing}
+.card.peelable::after{content:"";position:absolute;right:0;bottom:0;width:30%;aspect-ratio:1;border-bottom-right-radius:inherit;
+  background:linear-gradient(135deg,transparent 50%,rgba(236,213,146,.85) 50%);animation:dog 1.5s ease-in-out infinite;pointer-events:none}
+@keyframes glow{0%,100%{box-shadow:0 3px 10px rgba(0,0,0,.5),0 0 0 2px rgba(236,213,146,.55)}50%{box-shadow:0 3px 10px rgba(0,0,0,.5),0 0 16px 3px rgba(236,213,146,.9)}}
+@keyframes dog{0%,100%{transform:scale(.75);transform-origin:100% 100%}50%{transform:scale(1);transform-origin:100% 100%}}
+#peelCanvas{position:fixed;z-index:60;pointer-events:none;display:none}
+
+.pile{position:absolute;transform:translate(-13px,-50%);z-index:9;pointer-events:none;display:flex;align-items:center;gap:3px}
+.pile .st{position:relative;width:26px;height:26px}
+.pile .st i{position:absolute;left:0;width:26px;height:26px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.9);box-shadow:0 2px 3px rgba(0,0,0,.55)}
+.pile .amt{padding:1px 6px;border-radius:7px;background:rgba(0,0,0,.66);color:#fff;font:700 11px/1.3 system-ui,sans-serif;white-space:nowrap}
+.pile .amt.low{color:#ffb4ab}
+.pile.win .amt{background:#2c7a43}.pile.lose{opacity:.45}.pile.push .amt{background:#6b5a2a}
+
+.rail-ui{position:absolute;z-index:14;display:flex;align-items:center;gap:10px}
+.rail-ui .info{display:flex;gap:8px}
+.pill{background:rgba(0,0,0,.55);border:1px solid rgba(201,162,75,.6);border-radius:10px;padding:5px 12px;font-size:12.5px;color:#eadcc0;white-space:nowrap}
+.pill b{color:#fff;font-size:15px;margin-left:5px;font-variant-numeric:tabular-nums}
+.chips{display:flex;justify-content:center;gap:9px}
+.chip{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.92);position:relative;font-weight:800;font-size:13px;color:#fff;
+  background:var(--cc);box-shadow:0 4px 8px rgba(0,0,0,.55),inset 0 0 0 4px var(--cc),inset 0 0 0 6px rgba(255,255,255,.35);transition:transform .12s;display:flex;align-items:center;justify-content:center}
+.chip::before{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.95) 0 12deg,transparent 12deg 45deg);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%);mask:radial-gradient(circle,transparent 60%,#000 61%)}
+.chip span{position:relative;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.chip:hover:not(:disabled){transform:translateY(-3px)}
+.chip.sel{transform:translateY(-6px);box-shadow:0 8px 12px rgba(0,0,0,.5),0 0 0 3px #ecd592,inset 0 0 0 4px var(--cc),inset 0 0 0 6px rgba(255,255,255,.35)}
+.chip[data-v="1000"]{color:#2a1d02}.chip[data-v="1000"] span{text-shadow:none}
+.acts{position:absolute;z-index:14;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.acts .btn{padding:9px 14px;font-size:14px;background:rgba(30,18,14,.92)}
+.acts .btn.gold{min-width:120px;background:linear-gradient(#e2c26c,#b88f2f)}
+.seg.mine{background:rgba(0,0,0,.45)}
+.seg.mine button{padding:6px 9px;font-size:12px;background:rgba(30,18,14,.92)}
+.seg.mine button.sel{background:var(--gold)}
+.mine-wrap{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#d9c08a}
+.caption{position:absolute;z-index:13;transform:translateX(-50%);text-align:center;white-space:nowrap;font:600 14px/1.2 system-ui,sans-serif;color:#ffeec4;text-shadow:0 1px 3px #000;padding:4px 14px;border-radius:99px;background:rgba(0,0,0,.42)}
+.caption:empty{display:none}
+.result{position:absolute;z-index:16;transform:translate(-50%,-50%) scale(.92);opacity:0;pointer-events:none;transition:all .3s;text-align:center;
+  background:rgba(10,5,4,.9);border:2px solid #c9a24b;border-radius:16px;padding:12px 22px;min-width:300px;box-shadow:0 12px 40px rgba(0,0,0,.7)}
+.result.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.result .rh{font:700 24px/1.2 Georgia,serif;letter-spacing:.06em;color:#ffe3a0}
+.result .rl{font-size:13px;color:#e8dcc4;margin-top:4px;line-height:1.45}
+.result .rn{font-size:20px;font-weight:800;margin-top:4px}
+
+.rv-label{position:absolute;z-index:15;transform:translateX(-50%);font:700 11px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2a1d02;background:#e2c26c;border-radius:99px;padding:4px 10px;box-shadow:0 2px 8px rgba(0,0,0,.5);opacity:0;transition:opacity .2s;white-space:nowrap;pointer-events:none}
+.rv-label.show{opacity:1}
+
+.below{margin-top:14px}
+@media (max-width:719px){
+  .panels{grid-template-columns:1fr}
+  .hud .stat{min-width:0;padding:4px 8px;flex:1}
+  .hud b{font-size:15px}
+  .top-inner{gap:6px;flex-wrap:nowrap}
+  .brand{display:none}
+  .hud{gap:4px}
+  .top-actions{flex-direction:column;gap:3px}
+  .top-actions .btn{padding:3px 8px;font-size:11.5px}
+  .long{display:none}.short{display:inline}
+  #app{padding:0 0 30px}
+  .stage-wrap{border-radius:0;margin-top:0}
+  .panels,details.rules{margin-left:10px;margin-right:10px}
+  .sh-btn{min-width:80px;padding:7px 7px;font-size:11.5px;letter-spacing:.04em}
+  .top{margin:0}
+  .chip{width:48px;height:48px;font-size:12px}
+  .chips{gap:7px}
+  .acts .btn{padding:8px 10px;font-size:13px}
+  .acts .btn.gold{min-width:84px}
+  .acts{gap:6px}
+  .mine-wrap{font-size:9.5px;letter-spacing:.06em}
+  .mine-wrap>span{width:56px;line-height:1.15}
+  .seg.mine button{padding:6px 9px;font-size:12px}
+  .rv-label{font-size:10px}
+  .caption{font-size:12.5px;white-space:normal;width:360px}
+  .result{min-width:280px;padding:8px 14px}
+  .result .rh{font-size:19px}
+  .result .rl{font-size:11.5px;line-height:1.35}
+}
+@media (prefers-reduced-motion:reduce){.card.peelable,.card.peelable::after,.sh-btn.live{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top"><div class="top-inner">
+    <div class="brand">Punto Banco<small>Baccarat</small></div>
+    <div class="hud">
+      <div class="stat"><label>Bankroll</label><b id="hBank">$0</b></div>
+      <div class="stat"><label>Bet</label><b id="hBet">$0</b></div>
+      <div class="stat"><label>Session</label><b id="hPL">$0</b></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn small" id="btnSettings" type="button"><span class="long">Settings</span><span class="short">Options</span></button>
+      <button class="btn small" id="btnNew" type="button"><span class="long">New session</span><span class="short">New game</span></button>
+    </div>
+  </div></header>
+
+  <section class="stage-wrap" id="stageWrap"><div class="stage" id="stage">
+    <div class="bdv"></div>
+    <svg class="felt-svg" id="felt" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="tray" id="tray"></div>
+    <div class="shoe" id="shoeEl"><div class="cnt"><b id="shoeCount">416</b> cards</div></div>
+    <div class="discard" id="discard"></div>
+    <button class="sh-btn" id="btnShowOne" type="button" disabled>Show one</button>
+    <button class="sh-btn" id="btnShowBoth" type="button" disabled>Show both</button>
+    <div class="zone far" id="zoneFar"></div>
+    <div class="zone near" id="zoneNear"></div>
+    <div id="piles"></div>
+    <div class="rv-label" id="rvLabel">Dealer peels</div>
+    <div class="caption" id="status"></div>
+    <div class="result" id="result"></div>
+    <div class="rail-ui" id="railA">
+      <div class="mine-wrap" id="mineWrap"><span>Cards for me</span><div class="seg mine" id="segPass">
+        <button type="button" data-v="auto" class="sel">Auto</button><button type="button" data-v="P">Player</button><button type="button" data-v="B">Banker</button><button type="button" data-v="both">Both</button></div></div>
+    </div>
+    <div class="rail-ui" id="railChips"><div class="chips" id="chips"></div></div>
+    <div class="rail-ui" id="railInfo"><div class="pill">Bet<b id="railBet">$0</b></div><div class="pill">Bankroll<b id="railBank">$0</b></div></div>
+    <div class="acts" id="acts">
+      <button class="btn" id="btnClear" type="button">Clear</button>
+      <button class="btn" id="btnUndo" type="button">Undo</button>
+      <button class="btn" id="btnRebet" type="button">Rebet</button>
+      <button class="btn" id="btnRebet2" type="button">Rebet x2</button>
+      <button class="btn gold" id="btnDeal" type="button">Deal</button>
+      <button class="btn" id="btnSkip" type="button" style="display:none">Skip</button>
+      <button class="btn" id="btnReveal" type="button" style="display:none">Reveal all</button>
+    </div>
+  </div></section>
+
+  <section class="panels">
+    <div class="card-panel"><h3>Bead road</h3><div class="road" id="road"></div>
+      <div class="road-key"><span class="kp">Player</span><span class="kb">Banker</span><span class="kt">Tie</span><span>Corner dots: pair</span></div></div>
+    <div class="card-panel"><h3>Session stats</h3><div class="statgrid" id="stats"></div></div>
+  </section>
+
+  <details class="rules" id="rulesPanel"><summary>Rules and payouts</summary>
+    <div class="rules-body">
+      <h4>The game</h4>
+      <p>Punto Banco is played with an 8-deck shoe. You bet on which hand will finish closest to 9: the Player hand or the Banker hand. You can also bet on a Tie or on a pair in either hand. The shoe is reshuffled when fewer than 16 cards remain.</p>
+      <h4>Card values</h4>
+      <p>Ace is 1. Cards 2 through 9 are worth face value. Ten, Jack, Queen and King are worth 0. A hand's total is the sum of its cards, keeping only the last digit (7 + 8 = 15 counts as 5).</p>
+      <h4>The deal</h4>
+      <p>Two cards go to each hand in this order: Player, Banker, Player, Banker. If either hand totals 8 or 9 on its first two cards, that is a Natural and both hands stand. Otherwise the draw rules below apply.</p>
+      <h4>Player's third card</h4>
+      <p>The Player draws on a total of 0 to 5 and stands on 6 or 7.</p>
+      <h4>Banker's third card</h4>
+      <ul><li>If the Player stood (took no third card), the Banker draws on 0 to 5 and stands on 6 or 7.</li>
+      <li>If the Player drew a third card, the Banker follows this table:</li></ul>
+      <table><tr><th>Banker total</th><th>Banker draws when the Player's third card is</th></tr>
+        <tr><td>0, 1, 2</td><td>Always draws</td></tr>
+        <tr><td>3</td><td>Anything except 8</td></tr>
+        <tr><td>4</td><td>2, 3, 4, 5, 6, 7</td></tr>
+        <tr><td>5</td><td>4, 5, 6, 7</td></tr>
+        <tr><td>6</td><td>6, 7</td></tr>
+        <tr><td>7</td><td>Stands</td></tr></table>
+      <h4>Payouts</h4>
+      <table><tr><th>Bet</th><th>Pays</th><th>Notes</th></tr>
+        <tr><td>Player</td><td>1 to 1</td><td>Pushes on a Tie</td></tr>
+        <tr><td>Banker</td><td>0.95 to 1</td><td>1 to 1 minus a 5% commission. Pushes on a Tie</td></tr>
+        <tr><td>Tie</td><td>8 to 1</td><td>Loses if either hand wins</td></tr>
+        <tr><td>Player Pair</td><td>11 to 1</td><td>Player's first two cards are the same rank</td></tr>
+        <tr><td>Banker Pair</td><td>11 to 1</td><td>Banker's first two cards are the same rank</td></tr>
+        <tr><td>Dragon 7</td><td>40 to 1</td><td>Banker wins with a three-card total of 7</td></tr>
+        <tr><td>Panda 8</td><td>25 to 1</td><td>Player wins with a three-card total of 8</td></tr>
+        <tr><td>Dragon Bonus</td><td>1 to 30</td><td>Bet on Player or Banker. Natural win pays 1 to 1, natural tie pushes. Non-natural win by 9 pays 30 to 1, by 8 pays 10 to 1, by 7 pays 6 to 1, by 6 pays 4 to 1, by 5 pays 2 to 1, by 4 pays 1 to 1. Win by 1 to 3, a loss, or a non-natural tie loses.</td></tr></table>
+      <h4>House edge</h4>
+      <p>Banker about 1.06%, Player about 1.24%, Tie about 14.4% at 8 to 1, pairs about 10.4% at 11 to 1, Dragon 7 about 7.6%, Panda 8 about 10.2%, Dragon Bonus about 2.65% on Player and 9.37% on Banker.</p>
+      <h4>This table</h4>
+      <p>Every bet must be at least the table minimum and no more than the table maximum, and you cannot bet more than your bankroll. Tap a spot on the felt to place the selected chip. Every round starts with exactly two face-down cards for Player and two for Banker. Cards for me decides which hand the dealer passes to you: Auto follows your main bet (or a side bet if you have no main bet), or pick Player, Banker, or Both. If Auto cannot tell, you will be asked. Your cards slide down in front of you and you squeeze them, in any order: press a corner or edge and drag toward the middle to lift it, then keep going to flip it. Show one and Show both sit on the far rail, on each side of the dealer's cards, and are ready as soon as the cards are dealt. They always peel the dealer's cards, never yours, and you can tap them before, during, or after you squeeze your own. Show one peels one of his cards; Show both peels the rest. He peels them the same way you do: a corner, then a side, then the full card, slower or faster depending on the rank, how much of the face is showing, and the running score (slower for a natural 8 or 9, a 7, a face card that counts as 0, a tight or deciding card, or while the result is still unknown; quicker for a clearly weak card). Once both of your cards are face up (or you tap Skip), he starts peeling his remaining cards on his own. You can turn that off under Dealer peels automatically, or shorten the peels with Fast reveal. A third card, when the rules call for one, goes to whoever is holding that hand. If it is yours, you squeeze it the same way; if it is his, he peels it, or you can use Show one or Show both. The hand settles only after every card is face up. Draw decisions always use the true card values.</p>
+    </div>
+  </details>
+</div>
+
+<canvas id="peelCanvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="ovStart"><div class="dlg">
+  <h2>Punto Banco</h2><p>Choose your starting bankroll and table limits.</p>
+  <h5>Starting bankroll</h5>
+  <div class="presets" id="presets"></div>
+  <div class="field" style="margin-top:8px"><span>$</span><input id="custom" type="number" inputmode="numeric" min="1" step="1" placeholder="Custom amount"></div>
+  <h5>Table limits</h5>
+  <div class="row2">
+    <div><div class="field"><span>Min $</span><input id="inMin" type="number" inputmode="numeric" min="1" step="1" value="10"></div></div>
+    <div><div class="field"><span>Max $</span><input id="inMax" type="number" inputmode="numeric" min="1" step="1" value="5000"></div></div>
+  </div>
+  <div class="err" id="startErr"></div>
+  <div class="go"><button class="btn" id="startCancel" type="button">Cancel</button><button class="btn gold" id="startGo" type="button">Take a seat</button></div>
+</div></div>
+
+<div class="overlay" id="ovBust"><div class="dlg">
+  <h2>Out of chips</h2><p id="bustMsg"></p>
+  <h5>Rebuy</h5>
+  <div class="presets" id="rebuyPresets"></div>
+  <div class="field" style="margin-top:8px"><span>$</span><input id="rebuyCustom" type="number" inputmode="numeric" min="1" step="1" placeholder="Custom amount"></div>
+  <div class="err" id="bustErr"></div>
+  <div class="go"><button class="btn" id="bustNew" type="button">New session</button><button class="btn gold" id="bustGo" type="button">Rebuy</button></div>
+</div></div>
+
+<div class="overlay" id="ovPass"><div class="dlg">
+  <h2>Which hand do you want?</h2>
+  <p>The dealer passes those cards to you to squeeze. He keeps the other hand and reveals it himself.</p>
+  <div class="go">
+    <button class="btn" id="passP" type="button">Player</button>
+    <button class="btn" id="passB" type="button">Banker</button>
+  </div>
+  <div class="go" style="margin-top:8px">
+    <button class="btn gold" id="passBoth" type="button">Both</button>
+    <button class="btn" id="passCancel" type="button">Cancel</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="ovSettings"><div class="dlg">
+  <h2>Settings</h2><p>&nbsp;</p>
+  <div class="opt"><div>Card reveal<small>Squeeze by hand or tap to flip</small></div>
+    <div class="seg" id="segReveal"><button type="button" data-v="peel">Squeeze</button><button type="button" data-v="tap">Tap flip</button></div></div>
+  <div class="opt"><div>Auto flip my cards<small>Your cards turn over by themselves</small></div><label class="switch"><input type="checkbox" id="swAuto"><i></i></label></div>
+  <div class="opt"><div>Dealer peels automatically<small>After you finish your cards, he peels his on his own. Show one and Show both can start that earlier.</small></div><label class="switch"><input type="checkbox" id="swDealer"><i></i></label></div>
+  <div class="opt"><div>Fast reveal<small>Shorter, snappier dealer peels</small></div><label class="switch"><input type="checkbox" id="swFast"><i></i></label></div>
+  <div class="opt"><div>Sound<small>Card and chip sounds</small></div><label class="switch"><input type="checkbox" id="swSound"><i></i></label></div>
+  <h5>Table limits (between hands)</h5>
+  <div class="row2">
+    <div class="field"><span>Min $</span><input id="setMin" type="number" inputmode="numeric" min="1" step="1"></div>
+    <div class="field"><span>Max $</span><input id="setMax" type="number" inputmode="numeric" min="1" step="1"></div>
+  </div>
+  <div class="err" id="setErr"></div>
+  <div class="go"><button class="btn gold" id="setClose" type="button">Done</button></div>
+</div></div>
+<script>
+/* LOGIC-START */
+const Baccarat = (function () {
+  'use strict';
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const SUITS = ['S', 'H', 'D', 'C'];
+  const DECKS = 8;
+  const RESHUFFLE_AT = 16;
+  const PAYOUT = { player: 1, banker: 0.95, tie: 8, pPair: 11, bPair: 11, panda8: 25, dragon7: 40 };
+  // Dragon Bonus: non-natural win by margin; natural win pays 1:1, natural tie pushes
+  const DRAGON_MARGIN = { 9: 30, 8: 10, 7: 6, 6: 4, 5: 2, 4: 1 };
+
+  function round2(x) { return Math.round(x * 100) / 100; }
+
+  function cardValue(rank) {
+    if (rank === 'A') return 1;
+    if (rank === '10' || rank === 'J' || rank === 'Q' || rank === 'K') return 0;
+    return parseInt(rank, 10);
+  }
+
+  function defaultRng() {
+    const c = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto : null;
+    if (!c) return Math.random;
+    const buf = new Uint32Array(1);
+    return function () { c.getRandomValues(buf); return buf[0] / 4294967296; };
+  }
+
+  // Fisher-Yates, in place
+  function shuffle(arr, rng) {
+    rng = rng || defaultRng();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function newShoe(rng) {
+    const shoe = [];
+    for (let d = 0; d < DECKS; d++)
+      for (const s of SUITS)
+        for (const r of RANKS) shoe.push({ r: r, s: s, v: cardValue(r) });
+    return shuffle(shoe, rng);
+  }
+
+  function handTotal(cards) {
+    let t = 0;
+    for (const c of cards) t += c.v;
+    return t % 10;
+  }
+
+  function playerDraws(total) { return total <= 5; }
+
+  // pThird = point value (0-9) of the Player's third card, or null when the Player stood
+  function bankerDraws(bTotal, pThird) {
+    if (pThird === null || pThird === undefined) return bTotal <= 5;
+    switch (bTotal) {
+      case 0: case 1: case 2: return true;
+      case 3: return pThird !== 8;
+      case 4: return pThird >= 2 && pThird <= 7;
+      case 5: return pThird >= 4 && pThird <= 7;
+      case 6: return pThird === 6 || pThird === 7;
+      default: return false; // 7 stands (8 and 9 are naturals)
+    }
+  }
+
+  // Deals one complete round from the end of the shoe (shoe.pop()).
+  function dealRound(shoe) {
+    const order = [];
+    const P = [], B = [];
+    function give(side) {
+      const card = shoe.pop();
+      (side === 'P' ? P : B).push(card);
+      order.push({ side: side, idx: (side === 'P' ? P : B).length - 1, card: card });
+      return card;
+    }
+    give('P'); give('B'); give('P'); give('B');
+    const p2 = handTotal(P), b2 = handTotal(B);
+    const natural = p2 >= 8 || b2 >= 8;
+    let pThird = null;
+    if (!natural) {
+      if (playerDraws(p2)) pThird = give('P').v;
+      if (bankerDraws(b2, pThird)) give('B');
+    }
+    const pTotal = handTotal(P), bTotal = handTotal(B);
+    return {
+      player: P, banker: B, order: order,
+      pTotal: pTotal, bTotal: bTotal, natural: natural,
+      outcome: pTotal > bTotal ? 'P' : (bTotal > pTotal ? 'B' : 'T'),
+      pPair: P[0].r === P[1].r,
+      bPair: B[0].r === B[1].r,
+      panda8: pTotal > bTotal && P.length === 3 && pTotal === 8,
+      dragon7: bTotal > pTotal && B.length === 3 && bTotal === 7
+    };
+  }
+
+  // Dragon Bonus net multiplier for one side ('P' or 'B'): returns units won (+), 0 push, -1 loss
+  function dragonBonusUnits(side, res) {
+    const mine = side === 'P' ? res.pTotal : res.bTotal, theirs = side === 'P' ? res.bTotal : res.pTotal;
+    if (res.natural) {
+      if (mine === theirs) return 0;          // natural tie pushes
+      return mine > theirs ? 1 : -1;          // natural win pays 1:1
+    }
+    if (mine <= theirs) return -1;            // loss or non-natural tie
+    const m = DRAGON_MARGIN[mine - theirs];
+    return m ? m : -1;                        // win by 1 to 3 loses
+  }
+
+  // bets: {player,banker,tie,pPair,bPair,dragonP,dragonB,panda8,dragon7}. Returns net per spot (stake not included).
+  function settleBets(bets, res) {
+    const net = { player: 0, banker: 0, tie: 0, pPair: 0, bPair: 0, dragonP: 0, dragonB: 0, panda8: 0, dragon7: 0 };
+    const o = res.outcome;
+    if (bets.player) net.player = o === 'P' ? round2(bets.player * PAYOUT.player) : (o === 'B' ? -bets.player : 0);
+    if (bets.banker) net.banker = o === 'B' ? round2(bets.banker * PAYOUT.banker) : (o === 'P' ? -bets.banker : 0);
+    if (bets.tie) net.tie = o === 'T' ? round2(bets.tie * PAYOUT.tie) : -bets.tie;
+    if (bets.pPair) net.pPair = res.pPair ? round2(bets.pPair * PAYOUT.pPair) : -bets.pPair;
+    if (bets.bPair) net.bPair = res.bPair ? round2(bets.bPair * PAYOUT.bPair) : -bets.bPair;
+    if (bets.dragonP) { const u = dragonBonusUnits('P', res); net.dragonP = u < 0 ? -bets.dragonP : round2(bets.dragonP * u); }
+    if (bets.dragonB) { const u = dragonBonusUnits('B', res); net.dragonB = u < 0 ? -bets.dragonB : round2(bets.dragonB * u); }
+    if (bets.panda8) net.panda8 = res.panda8 ? round2(bets.panda8 * PAYOUT.panda8) : -bets.panda8;
+    if (bets.dragon7) net.dragon7 = res.dragon7 ? round2(bets.dragon7 * PAYOUT.dragon7) : -bets.dragon7;
+    let total = 0; for (const k in net) total += net[k];
+    return { net: net, total: round2(total) };
+  }
+
+  return { RANKS, SUITS, DECKS, RESHUFFLE_AT, PAYOUT, round2, cardValue, defaultRng, shuffle, newShoe,
+           handTotal, playerDraws, bankerDraws, dealRound, settleBets, dragonBonusUnits, DRAGON_MARGIN };
+})();
+/* LOGIC-END */
+
+/* ---------------------------------------------------------------- UI */
+(function () {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const KEY = 'puntoBanco.session.v1', SKEY = 'puntoBanco.settings.v3';
+const CHIPS = [5, 25, 100, 500, 1000];
+const CHIP_COLOR = { 5: '#c0392b', 25: '#1e8449', 100: '#24272b', 500: '#2f5fb0', 1000: '#d4ac3c' };
+const SPOT_KEYS = ['player', 'banker', 'tie', 'pPair', 'bPair', 'dragonP', 'dragonB', 'panda8', 'dragon7'];
+const SPOT_NAME = { player: 'Player', banker: 'Banker', tie: 'Tie', pPair: 'Player Pair', bPair: 'Banker Pair',
+  dragonP: 'Dragon Bonus Player', dragonB: 'Dragon Bonus Banker', panda8: 'Panda 8', dragon7: 'Dragon 7' };
+const SIDE_NAME = { P: 'Player', B: 'Banker' };
+const emptyBets = () => { const b = {}; SPOT_KEYS.forEach(k => b[k] = 0); return b; };
+
+function fmt(n, plus) {
+  n = Baccarat.round2(n);
+  const neg = n < 0, a = Math.abs(n);
+  const s = '$' + a.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(a) ? 0 : 2, maximumFractionDigits: 2 });
+  return (neg ? '-' : (plus && n > 0 ? '+' : '')) + s;
+}
+
+let S = null;
+let settings = { reveal: 'peel', auto: false, sound: false, dealerAuto: true, fast: false };
+try { const j = JSON.parse(localStorage.getItem(SKEY)); if (j) settings = Object.assign(settings, j); } catch (e) {}
+try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && typeof j.bank === 'number' && j.min > 0) S = j; } catch (e) {}
+function saveS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function saveSettings() { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) {} }
+
+let shoe = Baccarat.newShoe();
+let shown = shoe.length;
+let bets = emptyBets();
+let betLog = [];
+let selChip = 25;
+let phase = 'bet';      // bet | deal | peel | result
+let round = null;
+let passPick = 'auto';
+let passWait = null;
+let gen = 0;
+let L = null, scale = 1;
+
+function newSession(bank, min, max) {
+  S = { bank: bank, start: bank, min: min, max: max, hands: 0, P: 0, B: 0, T: 0, pp: 0, bp: 0, history: [], lastBets: null };
+  saveS();
+}
+const total = () => Baccarat.round2(Object.values(bets).reduce((a, b) => a + b, 0));
+let toastT = null;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function setStatus(t) { $('#status').textContent = t || ''; }
+let actx = null;
+function sfx(kind, arg) {
+  if (!settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    if (kind === 'card' || kind === 'flip') {
+      const len = Math.floor(actx.sampleRate * (kind === 'flip' ? 0.11 : 0.07));
+      const b = actx.createBuffer(1, len, actx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const s = actx.createBufferSource(); s.buffer = b;
+      const f = actx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = kind === 'flip' ? 1400 : 2200;
+      const g = actx.createGain(); g.gain.value = 0.28;
+      s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t0);
+    } else {
+      const notes = kind === 'win' ? [523, 659, 784] : (kind === 'lose' ? [196] : [1700]);
+      notes.forEach((fr, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = kind === 'chip' ? 'triangle' : 'sine'; o.frequency.value = fr;
+        const st = t0 + i * 0.11, dur = kind === 'chip' ? 0.05 : 0.28;
+        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.18, st + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+        o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + dur + 0.02);
+      });
+    }
+  } catch (e) {}
+}
+
+/* ---------------------------------------------------------------- card textures */
+const TW = 220, TH = 308;
+const tex = { back: null, backURL: '', faces: {}, faceURL: {} };
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function rrPath(x, px, py, w, h, r) {
+  x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r);
+  x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
+}
+function buildBack() {
+  const c = mk(TW, TH), x = c.getContext('2d');
+  rrPath(x, 0, 0, TW, TH, 16); x.fillStyle = '#f7f3e6'; x.fill();
+  x.save(); rrPath(x, 11, 11, TW - 22, TH - 22, 9); x.clip();
+  x.fillStyle = '#86161b'; x.fillRect(0, 0, TW, TH);
+  x.strokeStyle = 'rgba(255,200,170,.28)'; x.lineWidth = 1.2;
+  for (let i = -TH; i < TW + TH; i += 14) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + TH, TH); x.stroke();
+    x.beginPath(); x.moveTo(i, TH); x.lineTo(i + TH, 0); x.stroke();
+  }
+  x.restore();
+  rrPath(x, 17, 17, TW - 34, TH - 34, 6); x.strokeStyle = '#c9a24b'; x.lineWidth = 2; x.stroke();
+  x.save(); x.translate(TW / 2, TH / 2);
+  x.fillStyle = '#86161b'; x.beginPath(); x.ellipse(0, 0, 46, 62, 0, 0, 7); x.fill();
+  x.strokeStyle = '#c9a24b'; x.lineWidth = 3; x.stroke();
+  x.beginPath(); x.ellipse(0, 0, 38, 54, 0, 0, 7); x.lineWidth = 1; x.stroke();
+  x.beginPath(); x.moveTo(0, -22); x.lineTo(16, 0); x.lineTo(0, 22); x.lineTo(-16, 0); x.closePath();
+  x.fillStyle = '#e8cf8a'; x.fill(); x.strokeStyle = '#e8cf8a'; x.lineWidth = 1.4; x.stroke();
+  x.beginPath(); x.moveTo(0, -12); x.lineTo(8, 0); x.lineTo(0, 12); x.lineTo(-8, 0); x.closePath();
+  x.fillStyle = '#86161b'; x.fill();
+  x.restore();
+  rrPath(x, .5, .5, TW - 1, TH - 1, 16); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1; x.stroke();
+  return c;
+}
+function suitPath(x, s, cx, cy, h) {
+  x.beginPath();
+  if (s === 'H' || s === 'S') {
+    const f = s === 'H' ? 1 : -1;
+    x.moveTo(cx, cy + f * h * .45);
+    x.bezierCurveTo(cx - h * .78, cy + f * h * .02, cx - h * .5, cy - f * h * .5, cx, cy - f * h * .2);
+    x.bezierCurveTo(cx + h * .5, cy - f * h * .5, cx + h * .78, cy + f * h * .02, cx, cy + f * h * .45);
+    x.closePath();
+    if (s === 'S') {
+      x.moveTo(cx, cy + h * .05); x.quadraticCurveTo(cx, cy + h * .35, cx - h * .22, cy + h * .5);
+      x.lineTo(cx + h * .22, cy + h * .5); x.quadraticCurveTo(cx, cy + h * .35, cx, cy + h * .05); x.closePath();
+    }
+  } else if (s === 'D') {
+    x.moveTo(cx, cy - h * .5); x.lineTo(cx + h * .36, cy); x.lineTo(cx, cy + h * .5); x.lineTo(cx - h * .36, cy); x.closePath();
+  } else {
+    const r = h * .21;
+    x.arc(cx, cy - h * .2, r, 0, 7); x.moveTo(cx - h * .22 + r, cy + h * .1); x.arc(cx - h * .22, cy + h * .1, r, 0, 7);
+    x.moveTo(cx + h * .22 + r, cy + h * .1); x.arc(cx + h * .22, cy + h * .1, r, 0, 7);
+    x.moveTo(cx, cy); x.quadraticCurveTo(cx, cy + h * .35, cx - h * .22, cy + h * .5);
+    x.lineTo(cx + h * .22, cy + h * .5); x.quadraticCurveTo(cx, cy + h * .35, cx, cy); x.closePath();
+  }
+}
+function drawSuit(x, s, cx, cy, h, flip) {
+  x.save(); x.translate(cx, cy); if (flip) x.rotate(Math.PI);
+  suitPath(x, s, 0, 0, h); x.fill(); x.restore();
+}
+const PIPS = {
+  '2': [[.5, .2], [.5, .8]], '3': [[.5, .2], [.5, .5], [.5, .8]],
+  '4': [[.34, .2], [.66, .2], [.34, .8], [.66, .8]],
+  '5': [[.34, .2], [.66, .2], [.5, .5], [.34, .8], [.66, .8]],
+  '6': [[.34, .2], [.66, .2], [.34, .5], [.66, .5], [.34, .8], [.66, .8]],
+  '7': [[.34, .2], [.66, .2], [.5, .35], [.34, .5], [.66, .5], [.34, .8], [.66, .8]],
+  '8': [[.34, .2], [.66, .2], [.5, .35], [.34, .5], [.66, .5], [.5, .65], [.34, .8], [.66, .8]],
+  '9': [[.34, .2], [.66, .2], [.34, .4], [.66, .4], [.5, .5], [.34, .6], [.66, .6], [.34, .8], [.66, .8]],
+  '10': [[.34, .2], [.66, .2], [.5, .3], [.34, .4], [.66, .4], [.34, .6], [.66, .6], [.5, .7], [.34, .8], [.66, .8]]
+};
+function buildFace(card) {
+  const c = mk(TW, TH), x = c.getContext('2d');
+  const red = card.s === 'H' || card.s === 'D', col = red ? '#c2262e' : '#16181d';
+  rrPath(x, 0, 0, TW, TH, 16); x.fillStyle = '#fdfbf4'; x.fill();
+  rrPath(x, 4, 4, TW - 8, TH - 8, 13); x.strokeStyle = 'rgba(0,0,0,.08)'; x.lineWidth = 1; x.stroke();
+  x.fillStyle = col; x.strokeStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const idx = (px, py, flip) => {
+    x.save(); x.translate(px, py); if (flip) x.rotate(Math.PI);
+    x.font = 'bold ' + (card.r === '10' ? 31 : 36) + 'px Georgia,"Times New Roman",serif'; x.fillText(card.r, 0, 0);
+    x.fillStyle = col; suitPath(x, card.s, 0, 32, 26); x.fill(); x.restore();
+  };
+  idx(27, 34, false); idx(TW - 27, 34, false); idx(27, TH - 34, true); idx(TW - 27, TH - 34, true);
+  const left = 52, right = TW - 52, top = 56, bot = TH - 56;
+  if (PIPS[card.r]) {
+    for (const p of PIPS[card.r]) drawSuit(x, card.s, left + (right - left) * ((p[0] - .34) / .32), top + (bot - top) * ((p[1] - .2) / .6), 40, p[1] > .5);
+  } else if (card.r === 'A') {
+    drawSuit(x, card.s, TW / 2, TH / 2, 104, false);
+  } else {
+    rrPath(x, 66, 52, TW - 132, TH - 104, 6);
+    x.fillStyle = red ? 'rgba(194,38,46,.07)' : 'rgba(30,50,90,.07)'; x.fill();
+    x.strokeStyle = '#b8903a'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = col; x.font = 'bold 84px Georgia,"Times New Roman",serif'; x.fillText(card.r, TW / 2, TH / 2 + 4);
+    drawSuit(x, card.s, 86, 76, 24, false); drawSuit(x, card.s, TW - 86, TH - 76, 24, true);
+  }
+  rrPath(x, .5, .5, TW - 1, TH - 1, 16); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1; x.stroke();
+  return c;
+}
+function faceTex(card) { const k = card.r + card.s; return tex.faces[k] || (tex.faces[k] = buildFace(card)); }
+function faceURL(card) { const k = card.r + card.s; return tex.faceURL[k] || (tex.faceURL[k] = faceTex(card).toDataURL()); }
+tex.back = buildBack(); tex.backURL = tex.back.toDataURL();
+
+/* ---------------------------------------------------------------- peel engine */
+const pc = $('#peelCanvas');
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+let P = null; // active peel session
+
+function clipPoly(poly, f, side) {
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const A = poly[i], B = poly[(i + 1) % poly.length];
+    const fa = f(A) * side, fb = f(B) * side, ia = fa >= 0, ib = fb >= 0;
+    if (ia) out.push(A);
+    if (ia !== ib) { const t = fa / (fa - fb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+  }
+  return out;
+}
+function polyPath(x, poly) { x.beginPath(); poly.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); }
+
+function openOverlay(item) {
+  const el = item.el, r = el.getBoundingClientRect();
+  const cw = r.width, ch = r.height, pad = Math.ceil(Math.hypot(cw, ch)) + 14;
+  pc.width = Math.round((cw + 2 * pad) * dpr); pc.height = Math.round((ch + 2 * pad) * dpr);
+  pc.style.width = (cw + 2 * pad) + 'px'; pc.style.height = (ch + 2 * pad) + 'px';
+  pc.style.left = (r.left - pad) + 'px'; pc.style.top = (r.top - pad) + 'px'; pc.style.display = 'block';
+  el.style.opacity = '0';
+  P = { item: item, rect: r, cw: cw, ch: ch, pad: pad, g: { x: cw, y: ch }, n: { x: -.7, y: -.7 }, c: 0, L: 1, drag: null, busy: false };
+}
+function closeOverlay() {
+  if (!P) return;
+  P.item.el.style.opacity = '';
+  pc.style.display = 'none'; P = null;
+}
+function maxProj(g, n, cw, ch) {
+  let m = -1e9;
+  for (const q of [[0, 0], [cw, 0], [cw, ch], [0, ch]]) m = Math.max(m, (q[0] - g.x) * n.x + (q[1] - g.y) * n.y);
+  return m;
+}
+function renderPeel() {
+  if (!P) return;
+  const { cw, ch, pad, g, n, c, item } = P;
+  const x = pc.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pc.width, pc.height);
+  const base = [dpr, 0, 0, dpr, pad * dpr, pad * dpr];
+  x.setTransform.apply(x, base);
+  const q = { x: g.x + n.x * c, y: g.y + n.y * c };
+  const rect = [[0, 0], [cw, 0], [cw, ch], [0, ch]];
+  const f = p => (p[0] - q.x) * n.x + (p[1] - q.y) * n.y;
+  const prog = P.L > 0 ? c / P.L : 0;
+  const alpha = clamp((prog - 0.72) / 0.28, 0, 1);
+  const face = faceTex(item.card);
+
+  const basePoly = clipPoly(rect, f, +1);
+  if (basePoly.length > 2) {
+    x.save(); polyPath(x, basePoly); x.clip(); x.drawImage(tex.back, 0, 0, cw, ch); x.restore();
+  }
+  if (alpha > 0) { x.save(); x.globalAlpha = alpha; x.drawImage(face, 0, 0, cw, ch); x.restore(); }
+
+  const flap = clipPoly(rect, f, -1);
+  if (flap.length > 2 && c > 0.5) {
+    const fr = flap.map(p => { const d = 2 * f(p); return [p[0] - d * n.x, p[1] - d * n.y]; });
+    // soft shadow under the lifted flap
+    const OFF = 6000;
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,' + (0.55 * (1 - alpha)) + ')'; x.shadowBlur = 16 * dpr;
+    x.shadowOffsetX = OFF * dpr; x.shadowOffsetY = 7 * dpr;
+    x.fillStyle = '#000';
+    polyPath(x, fr.map(p => [p[0] - OFF, p[1]]));
+    x.fill(); x.restore();
+    // the flap: underside (the card face) reflected over the crease
+    x.save();
+    x.globalAlpha = 1 - alpha;
+    polyPath(x, fr); x.clip();
+    const nq = n.x * q.x + n.y * q.y;
+    x.transform(1 - 2 * n.x * n.x, -2 * n.x * n.y, -2 * n.x * n.y, 1 - 2 * n.y * n.y, 2 * nq * n.x, 2 * nq * n.y);
+    x.transform(-1, 0, 0, 1, cw, 0);
+    x.drawImage(face, 0, 0, cw, ch);
+    x.setTransform.apply(x, base);
+    const w = Math.max(24, Math.min(cw, ch) * .55);
+    const gr = x.createLinearGradient(q.x, q.y, q.x + n.x * w, q.y + n.y * w);
+    gr.addColorStop(0, 'rgba(0,0,0,.32)'); gr.addColorStop(.35, 'rgba(0,0,0,.05)');
+    gr.addColorStop(.6, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(-pad, -pad, cw + 2 * pad, ch + 2 * pad);
+    x.restore();
+    x.save(); x.globalAlpha = 1 - alpha; polyPath(x, fr); x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1; x.stroke(); x.restore();
+  }
+}
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function tween(from, to, ms) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function step(now) {
+      const k = clamp((now - t0) / ms, 0, 1);
+      if (!P) return res();
+      P.c = from + (to - from) * ease(k); renderPeel();
+      if (k < 1) requestAnimationFrame(step); else res();
+    })(t0);
+  });
+}
+async function completeFlip(ms) {
+  if (!P) return;
+  const item = P.item;
+  P.busy = true; P.drag = null;
+  sfx('flip');
+  await tween(P.c, P.L, ms || 260);
+  closeOverlay();
+  finishReveal(item);
+}
+async function springBack() {
+  if (!P) return;
+  P.busy = true; P.drag = null;
+  await tween(P.c, 0, 220);
+  closeOverlay();
+}
+async function nudge() {
+  if (!P) return;
+  P.busy = true; P.drag = null;
+  P.g = { x: P.cw, y: P.ch }; P.n = { x: -P.cw / Math.hypot(P.cw, P.ch), y: -P.ch / Math.hypot(P.cw, P.ch) };
+  P.L = maxProj(P.g, P.n, P.cw, P.ch);
+  await tween(0, P.L * .16, 260); await tween(P.L * .16, 0, 260);
+  closeOverlay();
+}
+function autoFlip(item, ms) {
+  if (!item || item.revealed || item.flipping || P || !item.el) return Promise.resolve();
+  item.flipping = true;
+  openOverlay(item);
+  const corners = [{ x: P.cw, y: P.ch }, { x: 0, y: P.ch }, { x: P.cw, y: 0 }, { x: 0, y: 0 }];
+  P.g = corners[(item.side === 'P' ? 0 : 1) + (item.idx % 2) * 2];
+  const dx = (P.cw / 2 - P.g.x), dy = (P.ch / 2 - P.g.y), l = Math.hypot(dx, dy);
+  P.n = { x: dx / l, y: dy / l };
+  P.L = maxProj(P.g, P.n, P.cw, P.ch);
+  P.busy = true;
+  return tween(0, P.L * .6, (ms || 520) * .7).then(() => completeFlip((ms || 520) * .3));
+}
+function snapGrab(lx, ly, cw, ch) {
+  const cs = [{ x: 0, y: 0 }, { x: cw, y: 0 }, { x: cw, y: ch }, { x: 0, y: ch }];
+  let best = null, bd = 1e9;
+  for (const q of cs) { const d = Math.hypot(lx - q.x, ly - q.y); if (d < bd) { bd = d; best = q; } }
+  if (bd < cw * .6) return { x: best.x, y: best.y };
+  lx = clamp(lx, 0, cw); ly = clamp(ly, 0, ch);
+  const d = [lx, cw - lx, ly, ch - ly], m = Math.min.apply(null, d);
+  if (m === d[0]) return { x: 0, y: ly }; if (m === d[1]) return { x: cw, y: ly };
+  if (m === d[2]) return { x: lx, y: 0 }; return { x: lx, y: ch };
+}
+function attachCard(item) {
+  const el = item.el;
+  el.addEventListener('pointerdown', e => {
+    if (!round || item.revealed || item.flipping || item.claimed || P || !item.canPeel) return;
+    if (phase !== 'peel') return;
+    e.preventDefault();
+    if (settings.reveal === 'tap') { autoFlip(item, 420); return; }
+    try { el.setPointerCapture(e.pointerId); } catch (er) {}
+    openOverlay(item);
+    const lx = e.clientX - P.rect.left, ly = e.clientY - P.rect.top;
+    P.g = snapGrab(lx, ly, P.cw, P.ch);
+    P.drag = { id: e.pointerId, moved: 0 };
+    renderPeel();
+  });
+  el.addEventListener('pointermove', e => {
+    if (!P || !P.drag || P.drag.id !== e.pointerId || P.item !== item) return;
+    const lx = e.clientX - P.rect.left, ly = e.clientY - P.rect.top;
+    let vx = lx - P.g.x, vy = ly - P.g.y;
+    let ux = P.cw / 2 - P.g.x, uy = P.ch / 2 - P.g.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+    const s = vx * ux + vy * uy;
+    if (s < 0) { vx -= s * ux; vy -= s * uy; }
+    const len = Math.hypot(vx, vy);
+    P.drag.moved = Math.max(P.drag.moved, len);
+    if (len < 2) { P.c = 0; renderPeel(); return; }
+    P.n = { x: vx / len, y: vy / len };
+    P.L = maxProj(P.g, P.n, P.cw, P.ch);
+    P.c = P.L > 0 ? clamp(len / 2, 0, P.L) : 0;
+    renderPeel();
+    if (P.L > 0 && P.c / P.L >= 0.6) { try { el.releasePointerCapture(e.pointerId); } catch (er) {} completeFlip(300); }
+  });
+  const up = e => {
+    if (!P || !P.drag || P.drag.id !== e.pointerId || P.item !== item) return;
+    const moved = P.drag.moved;
+    if (moved < 6) { nudge(); return; }
+    if (P.L > 0 && P.c / P.L >= 0.33) completeFlip(280); else springBack();
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+}
+
+
+/* ---------------------------------------------------------------- layout */
+const LAYOUTS = {
+  wide: {
+    W: 1000, H: 690, cx: 500, cy: 930, rx: 1150, ry: 870,
+    showOne: { x: 240, y: 128 }, showBoth: { x: 760, y: 128 },
+    tray: { x: 375, y: 28, w: 250, h: 36 }, shoe: { x: 820, y: 22, w: 90, h: 48 }, discard: { x: 920, y: 40, w: 66, h: 40 },
+    far: { x: 500, y: 96 }, payout: { x: 500, y: 189, w: 232, h: 37, fs: 10.5 },
+    bands: { tie: [.8057, .777, .095], banker: [.769, .728, .36], player: [.7195, .6759, .395] },
+    near: { x: 500, y: 350 },
+    circ: { rx: 36, ry: 26, fs: 9.5, pPair: [255, 382], bPair: [745, 382], panda8: [255, 450], dragon7: [745, 450], dragonP: [140, 420], dragonB: [860, 420] },
+    dragons: [[34, 152, .95], [966, 152, -.95]],
+    word: { x: 500, y: 540, fs: 26 }, caption: { x: 500, y: 482 }, rvLabel: { x: 500, y: 80 }, result: { x: 500, y: 262 },
+    railY: 570,
+    railA: { x: 18, y: 586, a: 'l' }, railChips: { x: 500, y: 577, a: 'c' }, railInfo: { x: 982, y: 586, a: 'r' },
+    acts: { x: 500, y: 638, w: 980 }
+  },
+  tall: {
+    W: 400, H: 640, cx: 200, cy: 970, rx: 600, ry: 940,
+    showOne: { x: 50, y: 86 }, showBoth: { x: 346, y: 86 },
+    tray: { x: 120, y: 8, w: 120, h: 20 }, shoe: { x: 268, y: 6, w: 52, h: 28 }, discard: { x: 332, y: 14, w: 40, h: 22 },
+    far: { x: 200, y: 48 }, payout: { x: 200, y: 125, w: 176, h: 27, fs: 8.3 },
+    bands: { tie: [.8660, .8447, .1], banker: [.8394, .8096, .40], player: [.8053, .7734, .42] },
+    near: { x: 200, y: 250 },
+    circ: { rx: 31, ry: 23, fs: 7.6, dragonP: [34, 406], pPair: [100, 406], panda8: [167, 406], dragon7: [233, 406], bPair: [300, 406], dragonB: [366, 406] },
+    dragons: [[4, 84, .3], [396, 84, -.3]],
+    word: { x: 200, y: 478, fs: 17 }, caption: { x: 200, y: 438 }, rvLabel: { x: 200, y: 36 }, result: { x: 200, y: 188 },
+    railY: 488,
+    railA: { x: 200, y: 600, a: 'c' }, railChips: { x: 200, y: 496, a: 'c' }, railInfo: null,
+    acts: { x: 200, y: 554, w: 396 }
+  }
+};
+const CIRC_TEXT = {
+  pPair: ['PLAYER', 'PAIR', '11 TO 1'], bPair: ['BANKER', 'PAIR', '11 TO 1'],
+  panda8: ['PANDA 8', '25 TO 1'], dragon7: ['DRAGON 7', '40 TO 1'],
+  dragonP: ['DRAGON', 'BONUS', 'PLAYER'], dragonB: ['DRAGON', 'BONUS', 'BANKER']
+};
+function ept(k, t) { return [L.cx + L.rx * k * Math.sin(t), L.cy - L.ry * k * Math.cos(t)]; }
+const f1 = v => Math.round(v * 10) / 10;
+function arcD(k, t, rev) {
+  const a = ept(k, -t), b = ept(k, t);
+  if (rev) return 'M' + f1(b[0]) + ',' + f1(b[1]) + ' A' + f1(L.rx * k) + ',' + f1(L.ry * k) + ' 0 0 0 ' + f1(a[0]) + ',' + f1(a[1]);
+  return 'M' + f1(a[0]) + ',' + f1(a[1]) + ' A' + f1(L.rx * k) + ',' + f1(L.ry * k) + ' 0 0 1 ' + f1(b[0]) + ',' + f1(b[1]);
+}
+function ringD(ko, ki, t) {
+  const c = ept(ki, t), d = ept(ki, -t);
+  return arcD(ko, t) + ' L' + f1(c[0]) + ',' + f1(c[1]) + ' A' + f1(L.rx * ki) + ',' + f1(L.ry * ki) + ' 0 0 0 ' + f1(d[0]) + ',' + f1(d[1]) + ' Z';
+}
+function dragonArt() {
+  // stylised gold dragon, drawn in a 200 x 110 box, head on the right
+  return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M8,86 C30,30 70,104 104,62 S160,18 178,52" stroke="url(#goldS)" stroke-width="10"/>' +
+    '<path d="M8,86 C30,30 70,104 104,62 S160,18 178,52" stroke="#5c0d0f" stroke-width="5" stroke-dasharray="2 6" opacity=".7"/>' +
+    '<path d="M22,58 l5,-9 l4,8 M40,48 l6,-9 l3,10 M118,46 l6,-9 l3,9 M138,34 l7,-8 l2,10 M156,30 l7,-6 l1,9" stroke="#d9b65e" stroke-width="2.4"/>' +
+    '<path d="M60,74 q-4,14 -14,18 M70,76 q2,13 -4,22 M136,46 q4,14 -2,22 M146,42 q10,10 8,22" stroke="#d9b65e" stroke-width="3"/>' +
+    '<path d="M46,92 l-4,6 M42,92 l-6,3 M66,98 l-5,5 M152,64 l2,7 M156,64 l6,4" stroke="#d9b65e" stroke-width="2"/>' +
+    '<path d="M172,46 q12,-12 22,-2 q4,6 -2,10 l-8,2 q6,4 2,9 q-8,4 -14,-6" stroke="#e8c874" stroke-width="3.2" fill="#6b1013"/>' +
+    '<circle cx="186" cy="47" r="1.8" fill="#ffe7a0" stroke="none"/>' +
+    '<path d="M180,40 q4,-12 14,-14 M176,42 q0,-12 6,-18" stroke="#e8c874" stroke-width="2"/>' +
+    '<path d="M194,57 q8,4 6,14 M192,60 q2,10 -6,16" stroke="#e8c874" stroke-width="1.4"/>' +
+    '<path d="M8,86 q-6,-10 2,-18 M8,86 q-10,2 -8,-8 M8,86 q-2,10 8,12" stroke="#e8c874" stroke-width="2"/>' +
+    '<circle cx="110" cy="92" r="8" stroke="#e8c874" stroke-width="2"/><path d="M104,92 q6,-8 12,0 q-6,8 -12,0" stroke="#e8c874" stroke-width="1.4"/>' +
+    '</g>';
+}
+function feltSVG() {
+  const W = L.W, H = L.H, P = [];
+  P.push('<defs>' +
+    '<radialGradient id="feltG" cx="' + (L.cx / W) + '" cy="' + ((L.cy - L.ry * .62) / H) + '" r=".75"><stop offset="0" stop-color="#a8242a"/><stop offset=".55" stop-color="#861a1f"/><stop offset="1" stop-color="#4e0b0e"/></radialGradient>' +
+    '<pattern id="pat" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M13,3 L23,13 L13,23 L3,13 Z" fill="none" stroke="#ffd48a" stroke-width=".7"/><circle cx="13" cy="13" r="1.2" fill="#ffd48a"/></pattern>' +
+    '<linearGradient id="goldS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc92"/><stop offset=".5" stop-color="#c9a24b"/><stop offset="1" stop-color="#8f7126"/></linearGradient>' +
+    '<linearGradient id="goldT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bf"/><stop offset=".55" stop-color="#e6c36a"/><stop offset="1" stop-color="#b08a35"/></linearGradient>' +
+    '<linearGradient id="nearR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2216"/><stop offset=".18" stop-color="#1c0f0a"/><stop offset="1" stop-color="#080403"/></linearGradient>' +
+    '<filter id="ts" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation=".8" flood-color="#000" flood-opacity=".8"/></filter>' +
+    '<clipPath id="feltClip"><ellipse cx="' + L.cx + '" cy="' + L.cy + '" rx="' + L.rx * .975 + '" ry="' + L.ry * .975 + '"/></clipPath>' +
+    '</defs>');
+  // rail and felt
+  P.push('<ellipse cx="' + L.cx + '" cy="' + L.cy + '" rx="' + (L.rx + 6) + '" ry="' + (L.ry + 6) + '" fill="#1a0d08"/>');
+  P.push('<ellipse cx="' + L.cx + '" cy="' + L.cy + '" rx="' + (L.rx + 1) + '" ry="' + (L.ry + 1) + '" fill="none" stroke="#5a3420" stroke-width="3"/>');
+  P.push('<ellipse cx="' + L.cx + '" cy="' + L.cy + '" rx="' + L.rx * .975 + '" ry="' + L.ry * .975 + '" fill="url(#feltG)"/>');
+  P.push('<g clip-path="url(#feltClip)"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#pat)" opacity=".07"/></g>');
+  P.push('<ellipse cx="' + L.cx + '" cy="' + L.cy + '" rx="' + L.rx * .975 + '" ry="' + L.ry * .975 + '" fill="none" stroke="#d9b65e" stroke-width="2.4"/>');
+  P.push('<ellipse cx="' + L.cx + '" cy="' + L.cy + '" rx="' + L.rx * .962 + '" ry="' + L.ry * .962 + '" fill="none" stroke="#d9b65e" stroke-width=".8" opacity=".7"/>');
+  // emblem on far rail
+  const em = ept(1.0, 0);
+  if (L.W > 600) P.push('<g transform="translate(' + em[0] + ',' + (em[1] + 30) + ')"><circle r="9" fill="#2a1508" stroke="url(#goldS)" stroke-width="2"/><path d="M0,-5.5 L4,0 L0,5.5 L-4,0 Z" fill="#f3dc92"/></g>');
+  // dragons
+  L.dragons.forEach(d => P.push('<g opacity=".62" transform="translate(' + d[0] + ',' + d[1] + ') scale(' + d[2] + ',' + Math.abs(d[2]) + ')">' + dragonArt() + '</g>'));
+  // payout panel
+  const pp = L.payout, lh = pp.h / 3;
+  P.push('<rect x="' + (pp.x - pp.w / 2) + '" y="' + pp.y + '" width="' + pp.w + '" height="' + pp.h + '" rx="5" fill="rgba(20,6,5,.55)" stroke="#c9a24b" stroke-width="1"/>');
+  ['DRAGON 7 pays 40 to 1', 'PANDA 8 pays 25 to 1', 'TIE pays 8 to 1'].forEach((t, i) =>
+    P.push('<text x="' + pp.x + '" y="' + f1(pp.y + lh * (i + .74)) + '" text-anchor="middle" font-size="' + pp.fs + '" letter-spacing=".06em" fill="#fff4dc" font-family="system-ui,sans-serif" style="font-family:system-ui,sans-serif;font-weight:600">' + t + '</text>'));
+  // bands
+  const BANDS = { tie: ['TIE', '8 TO 1', '#e9d7a3'], banker: ['BANKER', '0.95 TO 1', 'url(#goldT)'], player: ['PLAYER', '1 TO 1', '#fff6e6'] };
+  for (const k of ['tie', 'banker', 'player']) {
+    const b = L.bands[k], ko = b[0], ki = b[1], t = b[2];
+    const hpx = L.ry * (ko - ki);
+    P.push('<path class="spot-hit" data-spot="' + k + '" d="' + ringD(ko, ki, t) + '" fill="rgba(25,4,4,.22)" stroke="#d9b65e" stroke-width="2"/>');
+    const kb = ki + (ko - ki) * .27;
+    P.push('<path id="arc_' + k + '" d="' + arcD(kb, t * 1.2) + '" fill="none"/>');
+    const fs = f1(hpx * (k === 'tie' ? .6 : .66));
+    P.push('<text font-size="' + fs + '" fill="' + BANDS[k][2] + '" letter-spacing=".16em" filter="url(#ts)"><textPath href="#arc_' + k + '" startOffset="50%" text-anchor="middle">' + BANDS[k][0] +
+      '<tspan font-size="' + f1(fs * .5) + '" fill="#f1dfae" letter-spacing=".08em" dx="' + f1(fs * .5) + '">' + BANDS[k][1] + '</tspan></textPath></text>');
+  }
+  // circles
+  const C = L.circ;
+  for (const k of ['pPair', 'bPair', 'panda8', 'dragon7', 'dragonP', 'dragonB']) {
+    const c = C[k], lines = CIRC_TEXT[k];
+    P.push('<ellipse class="spot-hit" data-spot="' + k + '" cx="' + c[0] + '" cy="' + c[1] + '" rx="' + C.rx + '" ry="' + C.ry + '" fill="rgba(25,4,4,.25)" stroke="#d9b65e" stroke-width="2"/>');
+    P.push('<ellipse cx="' + c[0] + '" cy="' + c[1] + '" rx="' + (C.rx - 4) + '" ry="' + (C.ry - 3.5) + '" fill="none" stroke="#d9b65e" stroke-width=".6" opacity=".6" pointer-events="none"/>');
+    const n = lines.length, lh2 = C.fs * 1.15, y0 = c[1] - (n - 1) * lh2 / 2 + C.fs * .36;
+    lines.forEach((t, i) => P.push('<text x="' + c[0] + '" y="' + f1(y0 + i * lh2) + '" text-anchor="middle" font-size="' + (i === n - 1 && /TO/.test(t) ? C.fs * .9 : C.fs) + '" letter-spacing=".05em" fill="' + (/TO/.test(t) ? '#f1dfae' : (k === 'dragon7' || k === 'panda8' ? '#ffe6a0' : '#fff4dc')) + '" filter="url(#ts)">' + t + '</text>'));
+  }
+  // wordmark
+  P.push('<text x="' + L.word.x + '" y="' + L.word.y + '" text-anchor="middle" font-size="' + L.word.fs + '" letter-spacing=".22em" fill="url(#goldT)" filter="url(#ts)" opacity=".92">BACCARAT</text>');
+  // near rail (Josh's armrest)
+  P.push('<rect x="-10" y="' + L.railY + '" width="' + (W + 20) + '" height="' + (H - L.railY + 10) + '" rx="22" fill="url(#nearR)"/>');
+  P.push('<rect x="-10" y="' + L.railY + '" width="' + (W + 20) + '" height="3" fill="#d9b65e" opacity=".85"/>');
+  return P.join('');
+}
+function traySVG(w, h) {
+  const cols = ['#2f5fb0', '#c0392b', '#1e8449', '#d4ac3c', '#6c3fa0', '#e07b22', '#24272b', '#2f5fb0', '#c0392b', '#1e8449'];
+  const n = 10, pad = 8, cw = (240 - pad * 2) / n;
+  let s = '<svg viewBox="0 0 240 40" width="' + w + '" height="' + h + '" preserveAspectRatio="none"><defs><linearGradient id="trG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3631"/><stop offset=".5" stop-color="#14110f"/><stop offset="1" stop-color="#2a2420"/></linearGradient></defs>' +
+    '<rect x="1" y="2" width="238" height="36" rx="5" fill="url(#trG)" stroke="#8f7126" stroke-width="1.4"/>';
+  for (let i = 0; i < n; i++) {
+    const x = pad + i * cw + cw / 2;
+    s += '<rect x="' + (x - cw / 2 + 1) + '" y="7" width="' + (cw - 2) + '" height="26" rx="3" fill="#0b0908"/>';
+    s += '<circle cx="' + x + '" cy="22" r="' + (cw / 2 - 2.4) + '" fill="' + cols[i] + '" stroke="rgba(0,0,0,.5)" stroke-width="1"/>';
+    s += '<circle cx="' + x + '" cy="22" r="' + (cw / 2 - 3.8) + '" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2.2 2.6"/>';
+    s += '<circle cx="' + x + '" cy="22" r="' + (cw / 2 - 6.4) + '" fill="rgba(255,255,255,.22)"/>';
+    s += '<rect x="' + (x - cw / 2 + 2) + '" y="9" width="' + (cw - 4) + '" height="5" fill="' + cols[i] + '" opacity=".6"/>';
+  }
+  return s + '</svg>';
+}
+function shoeSVG(w, h) {
+  return '<svg viewBox="0 0 100 56" width="' + w + '" height="' + h + '"><defs><linearGradient id="shG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(120,120,130,.55)"/><stop offset="1" stop-color="rgba(20,20,26,.85)"/></linearGradient></defs>' +
+    '<polygon points="6,50 22,10 96,10 96,50" fill="url(#shG)" stroke="rgba(255,255,255,.5)" stroke-width="1.2"/>' +
+    '<polygon points="22,10 30,2 98,2 96,10" fill="rgba(200,200,210,.35)" stroke="rgba(255,255,255,.45)" stroke-width="1"/>' +
+    '<polygon points="10,46 22,16 46,16 36,46" fill="#86161b" stroke="#f7f3e6" stroke-width="2"/>' +
+    '<rect x="2" y="48" width="96" height="6" rx="2" fill="#0c0a09"/></svg>';
+}
+function discardSVG(w, h) {
+  let s = '<svg viewBox="0 0 74 44" width="' + w + '" height="' + h + '"><rect x="2" y="6" width="70" height="36" rx="3" fill="rgba(210,225,235,.12)" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>';
+  for (let i = 0; i < 6; i++) s += '<rect x="8" y="' + (30 - i * 2.2) + '" width="58" height="6" rx="1" fill="' + (i % 2 ? '#f2eee2' : '#86161b') + '" stroke="#ddd" stroke-width=".4"/>';
+  return s + '<rect x="2" y="2" width="70" height="6" rx="2" fill="rgba(255,255,255,.22)"/></svg>';
+}
+function place(el, p, extra) {
+  if (!el) return;
+  if (!p) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  if (p.w != null) el.style.width = p.w + 'px';
+  if (p.h != null) el.style.height = p.h + 'px';
+  el.style.transform = p.a === 'c' ? 'translateX(-50%)' : (p.a === 'r' ? 'translateX(-100%)' : (extra || ''));
+}
+function anchorFor(k) {
+  if (L.bands[k]) { const b = L.bands[k], km = (b[0] + b[1]) / 2; return ept(km, k === 'tie' ? b[2] * .62 : .17 * (L.W > 600 ? 1 : 1.6)); }
+  const c = L.circ[k]; return [clamp(c[0] + L.circ.rx * .45, 14, L.W - 72), c[1] - L.circ.ry * 1.08];
+}
+let modeName = '';
+function fit() {
+  const wrap = $('#stageWrap'), stage = $('#stage');
+  const avail = Math.min(wrap.parentElement.clientWidth, window.innerWidth);
+  const want = avail < 640 ? 'tall' : 'wide';
+  if (want !== modeName) { modeName = want; L = LAYOUTS[want]; buildStage(); }
+  let s = avail / L.W;
+  if (want === 'wide') s = Math.min(s, Math.max(.62, (window.innerHeight - 66) / L.H));
+  scale = s;
+  stage.style.width = L.W + 'px'; stage.style.height = L.H + 'px'; stage.style.transform = 'scale(' + s + ')';
+  wrap.style.width = Math.floor(L.W * s) + 'px'; wrap.style.height = Math.floor(L.H * s) + 'px';
+}
+function buildStage() {
+  const st = $('#stage'); st.classList.toggle('tall', modeName === 'tall');
+  const svg = $('#felt'); svg.setAttribute('width', L.W); svg.setAttribute('height', L.H); svg.setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H);
+  svg.innerHTML = feltSVG();
+  $$('.spot-hit', svg).forEach(p => p.addEventListener('click', () => addChip(p.dataset.spot)));
+  place($('#tray'), L.tray); $('#tray').innerHTML = traySVG(L.tray.w, L.tray.h);
+  place($('#shoeEl'), L.shoe); $('#shoeEl').querySelector('svg') && $('#shoeEl').querySelector('svg').remove();
+  $('#shoeEl').insertAdjacentHTML('afterbegin', shoeSVG(L.shoe.w, L.shoe.h));
+  place($('#discard'), L.discard); $('#discard').innerHTML = discardSVG(L.discard.w, L.discard.h);
+  place($('#btnShowOne'), L.showOne, 'translate(-50%,-50%)'); place($('#btnShowBoth'), L.showBoth, 'translate(-50%,-50%)');
+  place($('#zoneFar'), L.far, 'translateX(-50%)'); place($('#zoneNear'), L.near, 'translateX(-50%)');
+  place($('#status'), L.caption, 'translateX(-50%)'); place($('#rvLabel'), L.rvLabel, 'translateX(-50%)');
+  place($('#result'), L.result, '');
+  place($('#railA'), L.railA); place($('#railChips'), L.railChips); place($('#railInfo'), L.railInfo);
+  const a = L.acts; place($('#acts'), { x: a.x - a.w / 2, y: a.y, w: a.w });
+  renderPiles(); refresh();
+}
+
+/* ---------------------------------------------------------------- betting */
+function chipsFor(v) {
+  const out = []; let r = v;
+  for (const c of CHIPS.slice().reverse()) while (r >= c - 1e-9 && out.length < 6) { out.push(c); r = Baccarat.round2(r - c); }
+  if (!out.length) out.push(5);
+  return out.reverse();
+}
+function renderPiles() {
+  const host = $('#piles'); if (!host || !L) return;
+  host.innerHTML = '';
+  for (const k of SPOT_KEYS) {
+    const v = bets[k]; if (!(v > 0)) continue;
+    const a = anchorFor(k);
+    const d = document.createElement('div'); d.className = 'pile'; d.dataset.spot = k;
+    d.style.left = a[0] + 'px'; d.style.top = a[1] + 'px';
+    const st = document.createElement('div'); st.className = 'st';
+    chipsFor(v).forEach((c, i) => { const m = document.createElement('i'); m.style.background = CHIP_COLOR[c]; m.style.top = (-i * 3) + 'px'; st.appendChild(m); });
+    const am = document.createElement('div'); am.className = 'amt' + (v < S.min ? ' low' : ''); am.textContent = fmt(v);
+    d.appendChild(st); d.appendChild(am);
+    if (round && round.net && phase === 'result') { const n = round.net[k]; d.classList.add(n > 0 ? 'win' : (n < 0 ? 'lose' : 'push')); }
+    host.appendChild(d);
+  }
+}
+function addChip(k) {
+  if (!S) return;
+  if (phase === 'result') nextHand();
+  if (phase !== 'bet') { toast('Bets are closed until this hand is settled.'); return; }
+  const v = selChip;
+  if (Baccarat.round2(total() + v) > S.bank + 1e-9) { toast('Not enough in your bankroll for that chip.'); return; }
+  if (bets[k] + v > S.max) { toast('Table maximum is ' + fmt(S.max) + ' per bet.'); return; }
+  bets[k] = Baccarat.round2(bets[k] + v); betLog.push({ k: k, v: v });
+  sfx('chip'); renderPiles(); refresh();
+}
+function undo() { const l = betLog.pop(); if (!l) return; bets[l.k] = Baccarat.round2(bets[l.k] - l.v); renderPiles(); refresh(); }
+function clearBets() { bets = emptyBets(); betLog = []; renderPiles(); refresh(); }
+function rebet(m) {
+  if (phase === 'result') nextHand();
+  if (phase !== 'bet' || !S.lastBets) return;
+  const nb = emptyBets(); let t = 0;
+  for (const k of SPOT_KEYS) { nb[k] = Baccarat.round2((S.lastBets[k] || 0) * m); t += nb[k]; if (nb[k] > S.max) { toast('That rebet goes over the ' + fmt(S.max) + ' table maximum.'); return; } }
+  if (t > S.bank + 1e-9) { toast('Not enough in your bankroll to rebet that.'); return; }
+  bets = nb; betLog = []; renderPiles(); refresh(); sfx('chip');
+}
+
+/* ---------------------------------------------------------------- table pieces */
+function makeGroup(side) {
+  const g = document.createElement('div'); g.className = 'hgroup'; g.id = 'hand' + side; g.dataset.side = side;
+  g.innerHTML = '<div class="hh"><span class="nm">' + SIDE_NAME[side] + '</span><span class="who"></span><span class="tot"></span></div><div class="slots"></div>';
+  const sl = $('.slots', g);
+  for (let i = 0; i < 2; i++) { const s = document.createElement('div'); s.className = 'slot'; s.dataset.slot = side + i; sl.appendChild(s); }
+  return g;
+}
+function zoneOf(side) { return round.zone[side] === 'near' ? $('#zoneNear') : $('#zoneFar'); }
+function layoutGroups() {
+  const far = $('#zoneFar'), near = $('#zoneNear');
+  for (const side of ['P', 'B']) {
+    const g = $('#hand' + side); if (!g) continue;
+    zoneOf(side).appendChild(g);
+    $('.who', g).textContent = round.holder[side] === 'josh' ? 'YOU' : 'DEALER';
+  }
+  near.classList.toggle('two', near.children.length > 1);
+  far.classList.toggle('two', far.children.length > 1);
+}
+function slotEl(side, idx) {
+  let s = $('[data-slot="' + side + idx + '"]');
+  if (!s) {
+    const sl = $('#hand' + side + ' .slots');
+    s = document.createElement('div'); s.className = 'slot third'; s.dataset.slot = side + idx; sl.appendChild(s);
+  }
+  return s;
+}
+function center(r) { return [r.left + r.width / 2, r.top + r.height / 2]; }
+async function dealCardTo(item) {
+  const slot = slotEl(item.side, item.idx);
+  const c = document.createElement('div'); c.className = 'card'; c.dataset.state = 'down';
+  c.style.backgroundImage = 'url(' + tex.backURL + ')';
+  slot.appendChild(c); item.el = c; attachCard(item);
+  const a = center($('#shoeEl').getBoundingClientRect()), b = center(slot.getBoundingClientRect());
+  const dx = (a[0] - b[0]) / scale, dy = (a[1] - b[1]) / scale;
+  sfx('card');
+  const fast = settings.fast;
+  try {
+    await c.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(-24deg) scale(.6)', opacity: .7 }, { transform: 'none', opacity: 1 }],
+      { duration: fast ? 160 : 320, easing: 'cubic-bezier(.2,.8,.25,1)' }).finished;
+  } catch (e) {}
+}
+async function moveSides(sides, to) {
+  const groups = ['P', 'B'].map(s => $('#hand' + s)).filter(Boolean);
+  const first = new Map(groups.map(g => [g, g.getBoundingClientRect()]));
+  sides.forEach(s => round.zone[s] = to);
+  layoutGroups();
+  const anims = groups.map(g => {
+    const f = first.get(g), l = g.getBoundingClientRect();
+    if (Math.abs(f.left - l.left) < 1 && Math.abs(f.top - l.top) < 1 && Math.abs(f.width - l.width) < 1) return null;
+    g.style.transformOrigin = '0 0';
+    return g.animate([{ transform: 'translate(' + (f.left - l.left) / scale + 'px,' + (f.top - l.top) / scale + 'px) scale(' + (f.width / l.width) + ')' }, { transform: 'none' }],
+      { duration: settings.fast ? 300 : 720, easing: 'cubic-bezier(.25,.8,.25,1)' });
+  }).filter(Boolean);
+  sfx('card');
+  await Promise.all(anims.map(a => a.finished.catch(() => {})));
+}
+function updateTotals() {
+  if (!round) return;
+  for (const side of ['P', 'B']) {
+    const g = $('#hand' + side); if (!g) continue;
+    const its = round.items.filter(i => i.side === side && i.el);
+    $('.tot', g).textContent = its.length && its.every(i => i.revealed) ? Baccarat.handTotal(its.map(i => i.card)) : '';
+  }
+}
+
+/* ---------------------------------------------------------------- reveals */
+function finishReveal(item) {
+  item.revealed = true; item.flipping = false; item.canPeel = false; item.claimed = false;
+  if (item.el) { item.el.style.backgroundImage = 'url(' + faceURL(item.card) + ')'; item.el.classList.remove('peelable'); item.el.dataset.state = 'up'; item.el.style.visibility = ''; }
+  updateTotals(); checkWaiters(); refresh();
+}
+function checkWaiters() {
+  if (!round) return;
+  round.waiters = round.waiters.filter(w => { if (w.list.every(i => i.revealed)) { w.res(); return false; } return true; });
+}
+function waitFor(list) { return new Promise(res => { round.waiters.push({ list: list, res: res }); checkWaiters(); }); }
+const pending = list => (list || []).filter(i => i.el && !i.revealed && !i.flipping && !i.claimed && !(P && P.item === i));
+function dealerHeld() {
+  return (round && round.items || []).filter(i => i.holder === 'dealer' && i.el);
+}
+function dealerPool() {
+  if (!round || (phase !== 'peel' && phase !== 'deal')) return [];
+  return pending(dealerHeld());
+}
+function enqueue(fn) { const g = round.gen; round.queue = round.queue.then(() => (round && round.gen === g) ? fn() : null).catch(() => {}); return round.queue; }
+function show(n) {
+  const pool = dealerPool();
+  if (!pool.length) return false;
+  const targets = n === 1 ? pool.slice(0, 1) : pool;
+  targets.forEach(i => { i.claimed = true; if (i.el) i.el.classList.remove('peelable'); enqueue(() => dealerPeel(i)); });
+  refresh();
+  return true;
+}
+async function quickFlip(list) {
+  for (const it of list) {
+    if (!round) return;
+    while (P && round) await sleep(40);
+    if (!it.revealed && !it.flipping && !it.claimed) await autoFlip(it, 420);
+  }
+}
+let lastPeel = null;
+function firstTwoTotal(side, extra) {
+  const two = [];
+  for (const it of (round && round.items) || []) {
+    if (it.side === side && it.idx < 2 && it.el && (it.revealed || it === extra)) two.push(it.card);
+  }
+  return two.length === 2 ? Baccarat.handTotal(two) : null;
+}
+function dealerPeelPlan(item) {
+  const card = item.card, v = card.v, isZero = v === 0;
+  const mineKnown = ((round && round.items) || []).filter(i => i.side === item.side && i.el && i.revealed && i !== item).map(i => i.card);
+  const mineAfter = Baccarat.handTotal(mineKnown.concat([card]));
+  const otherItems = ((round && round.items) || []).filter(i => i.side !== item.side && i.el);
+  const otherAllUp = otherItems.length && otherItems.every(i => i.revealed);
+  const otherTotal = otherAllUp ? Baccarat.handTotal(otherItems.map(i => i.card)) : null;
+  const twoAfter = firstTwoTotal(item.side, item);
+  let drama = 0.28;
+  if (v === 8 || v === 9) drama += 0.35;
+  if (v === 7) drama += 0.28;
+  if (isZero) drama += 0.22;
+  if (v === 6) drama += 0.1;
+  if (v >= 1 && v <= 4 && item.idx === 0) drama -= 0.1;
+  if (twoAfter != null && twoAfter >= 8) drama += 0.4;
+  else if (twoAfter === 7) drama += 0.2;
+  if (otherAllUp) {
+    const diff = mineAfter - otherTotal;
+    if (Math.abs(diff) <= 1) drama += 0.35;
+    else if (Math.abs(diff) === 2) drama += 0.18;
+    else if (Math.abs(diff) >= 5) drama -= 0.22;
+    drama += 0.12;
+  } else drama += 0.18;
+  if (item.idx === 2) {
+    drama += 0.2;
+    if (mineAfter === 7 || mineAfter === 8 || mineAfter === 9) drama += 0.2;
+  }
+  drama = clamp(drama, 0.1, 1);
+  if (settings.fast || (round && round.revealAll)) {
+    return { drama: drama, fast: true, cornerAt: 0.18, sideAt: 0.42, corner: 140, pause1: 30, side: 160, pause2: 30, finish: 160 };
+  }
+  return {
+    drama: drama, fast: false,
+    cornerAt: 0.16, sideAt: 0.40 + drama * 0.05,
+    corner: 200 + drama * 600, pause1: 80 + drama * 500,
+    side: 280 + drama * 900, pause2: 80 + drama * 800,
+    finish: 220 + drama * 400
+  };
+}
+async function dealerPeel(item) {
+  if (!round || item.revealed || !item.el) return;
+  while (P && round) await sleep(40);
+  if (!round || item.revealed || !item.el) return;
+  item.flipping = true; item.canPeel = false; item.claimed = true;
+  const plan = dealerPeelPlan(item);
+  lastPeel = { side: item.side, idx: item.idx, rank: item.card.r, value: item.card.v, drama: plan.drama, t0: performance.now(), ms: null };
+  const lab = $('#rvLabel');
+  if (lab) { lab.textContent = 'Dealer peels ' + SIDE_NAME[item.side]; lab.classList.add('show'); }
+  setStatus('The dealer peels ' + SIDE_NAME[item.side]);
+  openOverlay(item);
+  const corners = [{ x: P.cw, y: P.ch }, { x: 0, y: P.ch }, { x: P.cw, y: 0 }, { x: 0, y: 0 }];
+  P.g = corners[(item.side === 'B' ? 0 : 1) + (item.idx % 2) * 2];
+  const dx = (P.cw / 2 - P.g.x), dy = (P.ch / 2 - P.g.y), l = Math.hypot(dx, dy) || 1;
+  P.n = { x: dx / l, y: dy / l };
+  P.L = maxProj(P.g, P.n, P.cw, P.ch);
+  P.busy = true;
+  sfx('card');
+  await tween(0, P.L * plan.cornerAt, plan.corner);
+  if (!P || !round) return;
+  await sleep(plan.pause1);
+  if (!P || !round) return;
+  await tween(P.c, P.L * plan.sideAt, plan.side);
+  if (!P || !round) return;
+  await sleep(plan.pause2);
+  if (!P || !round) return;
+  await completeFlip(plan.finish);
+  lastPeel.ms = performance.now() - lastPeel.t0;
+  if (!P && lab) lab.classList.remove('show');
+  await sleep(plan.fast ? 40 : 140);
+}
+
+/* ---------------------------------------------------------------- round flow */
+function resolvePick() {
+  if (passPick === 'P') return Promise.resolve({ P: true, B: false });
+  if (passPick === 'B') return Promise.resolve({ P: false, B: true });
+  if (passPick === 'both') return Promise.resolve({ P: true, B: true });
+  const mp = bets.player > 0, mb = bets.banker > 0;
+  if (mp && mb) return Promise.resolve({ P: true, B: true });
+  if (mp) return Promise.resolve({ P: true, B: false });
+  if (mb) return Promise.resolve({ P: false, B: true });
+  const sp = bets.pPair + bets.dragonP + bets.panda8 > 0, sb = bets.bPair + bets.dragonB + bets.dragon7 > 0;
+  if (sp && !sb) return Promise.resolve({ P: true, B: false });
+  if (sb && !sp) return Promise.resolve({ P: false, B: true });
+  return new Promise(res => { passWait = res; $('#ovPass').classList.add('show'); }).then(v =>
+    v === 'P' ? { P: true, B: false } : v === 'B' ? { P: false, B: true } : v === 'both' ? { P: true, B: true } : null);
+}
+function finishPassChoice(v) { $('#ovPass').classList.remove('show'); const r = passWait; passWait = null; if (r) r(v); }
+function updateShoe() { $('#shoeCount').textContent = shown; }
+async function deal() {
+  if (!S) return;
+  if (phase === 'result') { nextHand(); return; }
+  if (phase !== 'bet') return;
+  const t = total();
+  if (!(t > 0)) { toast('Place a bet first.'); return; }
+  for (const k of SPOT_KEYS) if (bets[k] > 0 && bets[k] < S.min) { toast(SPOT_NAME[k] + ' bet must be at least the ' + fmt(S.min) + ' table minimum.'); return; }
+  if (t > S.bank + 1e-9) { toast('Your bets are more than your bankroll.'); return; }
+  const pick = await resolvePick();
+  if (!pick || phase !== 'bet') return;
+  if (shoe.length < Baccarat.RESHUFFLE_AT) { shoe = Baccarat.newShoe(); shown = shoe.length; toast('New shoe. Eight decks shuffled.'); }
+  S.lastBets = Object.assign({}, bets); saveS();
+  phase = 'deal';
+  const res = Baccarat.dealRound(shoe);
+  shown = shoe.length; updateShoe();
+  const g = ++gen;
+  round = { gen: g, res: res, holder: { P: pick.P ? 'josh' : 'dealer', B: pick.B ? 'josh' : 'dealer' }, zone: { P: 'far', B: 'far' },
+    items: res.order.map((o, i) => ({ side: o.side, idx: o.idx, card: o.card, order: i, el: null, revealed: false })),
+    waiters: [], queue: Promise.resolve(), revealAll: false, joshTurn: null, dealerTurn: null, net: null };
+  round.items.forEach(i => i.holder = round.holder[i.side]);
+  $('#zoneFar').innerHTML = ''; $('#zoneNear').innerHTML = ''; $('#result').classList.remove('show');
+  $('#zoneFar').appendChild(makeGroup('P')); $('#zoneFar').appendChild(makeGroup('B'));
+  layoutGroups();
+  setStatus('No more bets'); refresh();
+  for (const it of round.items.slice(0, 4)) { await dealCardTo(it); refresh(); await sleep(settings.fast ? 60 : 170); if (!round || round.gen !== g) return; }
+  // Banker stays with the dealer, Player comes toward Josh unless Josh took Banker
+  const mine = ['P', 'B'].filter(s => round.holder[s] === 'josh');
+  const toNear = mine.length ? mine : ['P'];
+  await sleep(settings.fast ? 80 : 300);
+  if (mine.length) setStatus(mine.length === 2 ? 'The dealer passes you both hands' : 'The dealer passes you the ' + SIDE_NAME[mine[0]] + ' cards');
+  await moveSides(toNear, 'near');
+  if (!round || round.gen !== g) return;
+  phase = 'peel'; refresh();
+  await runStage(round.items.slice(0, 4), g);
+  for (const it of round.items.slice(4)) {
+    if (!round || round.gen !== g) return;
+    setStatus(SIDE_NAME[it.side] + ' draws a third card');
+    await sleep(settings.fast ? 150 : 650);
+    await dealCardTo(it);
+    await runStage([it], g);
+  }
+  if (!round || round.gen !== g) return;
+  await round.queue;
+  settleRound();
+}
+async function runStage(list, g) {
+  const mine = list.filter(i => i.holder === 'josh'), his = list.filter(i => i.holder === 'dealer');
+  if (mine.length) {
+    round.joshTurn = mine;
+    mine.forEach(i => { i.canPeel = true; if (i.el) i.el.classList.add('peelable'); });
+    const dealerLeft = pending(dealerHeld()).length > 0;
+    setStatus(mine.length > 1
+      ? (dealerLeft ? 'Squeeze your cards, or Show one / Show both to peel the dealer\'s.' : 'Squeeze your cards.')
+      : (dealerLeft ? 'Squeeze your card, or Show one / Show both to peel the dealer\'s.' : 'Squeeze your card'));
+    refresh();
+    if (settings.auto || round.revealAll) quickFlip(mine);
+    await waitFor(mine);
+    if (!round || round.gen !== g) return;
+    round.joshTurn = null;
+  }
+  if (his.length) {
+    round.dealerTurn = his;
+    if (pending(his).length) {
+      if (settings.dealerAuto || round.revealAll) {
+        setStatus('The dealer peels');
+        await sleep(settings.fast || round.revealAll ? 80 : 320);
+        if (round && round.gen === g) show(2);
+      } else setStatus(pending(his).length > 1 ? 'Tap Show one or Show both to peel the dealer\'s cards.' : 'Tap Show one to peel the dealer\'s card.');
+    }
+    refresh();
+    await waitFor(his);
+    if (!round || round.gen !== g) return;
+    round.dealerTurn = null;
+  }
+  await round.queue;
+  refresh();
+}
+function revealAll() {
+  if (!round || phase !== 'peel') return;
+  round.revealAll = true;
+  if (round.joshTurn) quickFlip(pending(round.joshTurn));
+  if (!round.joshTurn && round.dealerTurn) show(2);
+  refresh();
+}
+function skipMine() {
+  if (!round || !round.joshTurn) return;
+  quickFlip(pending(round.joshTurn));
+}
+function settleRound() {
+  const res = round.res;
+  const out = Baccarat.settleBets(bets, res);
+  round.net = out.net;
+  S.bank = Baccarat.round2(S.bank + out.total); S.hands++; S[res.outcome]++;
+  if (res.pPair) S.pp++; if (res.bPair) S.bp++;
+  S.history.push({ o: res.outcome, pp: res.pPair, bp: res.bPair }); if (S.history.length > 300) S.history.shift();
+  saveS();
+  phase = 'result';
+  const w = res.outcome === 'P' ? 'P' : (res.outcome === 'B' ? 'B' : null);
+  ['P', 'B'].forEach(s => { const g = $('#hand' + s); if (g) g.classList.toggle('winner', s === w || res.outcome === 'T'); });
+  const head = res.outcome === 'T' ? 'Tie, ' + res.pTotal + ' to ' + res.bTotal : (SIDE_NAME[res.outcome] + ' wins ' + Math.max(res.pTotal, res.bTotal) + ' to ' + Math.min(res.pTotal, res.bTotal));
+  const tags = [];
+  if (res.natural) tags.push('Natural');
+  if (res.pPair) tags.push('Player Pair'); if (res.bPair) tags.push('Banker Pair');
+  if (res.panda8) tags.push('Panda 8'); if (res.dragon7) tags.push('Dragon 7');
+  const lines = SPOT_KEYS.filter(k => bets[k] > 0).map(k => {
+    const n = out.net[k];
+    return SPOT_NAME[k] + ' ' + fmt(bets[k]) + ': ' + (n > 0 ? 'wins ' + fmt(n) : (n < 0 ? 'loses' : 'push'));
+  });
+  $('#result').innerHTML = '<div class="rh">' + head + '</div>' + (tags.length ? '<div class="rl">' + tags.join(' | ') + '</div>' : '') +
+    '<div class="rl">' + lines.join('<br>') + '</div><div class="rn ' + (out.total > 0 ? 'pos' : (out.total < 0 ? 'neg' : '')) + '">' + (out.total === 0 ? 'Even' : fmt(out.total, true)) + '</div>';
+  $('#result').classList.add('show');
+  setStatus(out.total > 0 ? 'You win ' + fmt(out.total) + '. Tap Next hand or a bet spot.' : (out.total < 0 ? 'Dealer takes ' + fmt(-out.total) + '. Tap Next hand.' : 'Push. Tap Next hand.'));
+  sfx(out.total > 0 ? 'win' : (out.total < 0 ? 'lose' : 'chip'));
+  renderPiles(); renderRoad(); renderStats(); refresh();
+  if (S.bank < S.min) setTimeout(showBust, 1500);
+}
+function nextHand() {
+  if (phase !== 'result') return;
+  phase = 'bet'; round = null;
+  $('#zoneFar').innerHTML = ''; $('#zoneNear').innerHTML = ''; $('#result').classList.remove('show');
+  bets = emptyBets(); betLog = [];
+  setStatus('Place your bets'); renderPiles(); refresh();
+}
+function resetTable() {
+  gen++; round = null; phase = 'bet'; P && closeOverlay();
+  if (P) closeOverlay(); $('#rvLabel').classList.remove('show');
+  $('#zoneFar').innerHTML = ''; $('#zoneNear').innerHTML = ''; $('#result').classList.remove('show');
+  bets = emptyBets(); betLog = []; renderPiles();
+}
+
+/* ---------------------------------------------------------------- HUD */
+function refresh() {
+  if (!S || !L) return;
+  const t = total();
+  const bank = phase === 'result' ? S.bank : S.bank - t;
+  $('#hBank').textContent = fmt(bank); $('#hBet').textContent = fmt(t);
+  $('#railBank').textContent = fmt(bank); $('#railBet').textContent = fmt(t);
+  const pl = Baccarat.round2(S.bank - S.start);
+  const e = $('#hPL'); e.textContent = fmt(pl, true); e.className = pl > 0 ? 'pos' : (pl < 0 ? 'neg' : '');
+  const ok = phase === 'bet' || phase === 'result';
+  $$('#felt .spot-hit').forEach(p => p.classList.toggle('off', !ok));
+  const avail = S.bank - (phase === 'result' ? 0 : t);
+  let best = null;
+  $$('.chip').forEach(c => { const v = +c.dataset.v; c.disabled = !ok || v > avail + 1e-9; if (!c.disabled) best = v; });
+  if (ok && selChip > avail + 1e-9 && best) selChip = best;
+  $$('.chip').forEach(c => c.classList.toggle('sel', +c.dataset.v === selChip));
+  const betting = phase === 'bet';
+  $('#btnClear').disabled = !betting || t === 0;
+  $('#btnUndo').disabled = !betting || !betLog.length;
+  $('#btnRebet').disabled = !ok || !S.lastBets;
+  $('#btnRebet2').disabled = !ok || !S.lastBets;
+  const d = $('#btnDeal');
+  d.textContent = phase === 'result' ? 'Next hand' : 'Deal';
+  d.disabled = phase === 'result' ? false : (!betting || t === 0);
+  d.style.display = (phase === 'deal' || phase === 'peel') ? 'none' : '';
+  const inPlay = !!(round && phase === 'peel');
+  const mineLeft = inPlay && round.joshTurn && pending(round.joshTurn).length > 0;
+  $('#btnSkip').style.display = mineLeft ? '' : 'none';
+  $('#btnReveal').style.display = inPlay && round.items.some(i => i.el && !i.revealed) ? '' : 'none';
+  ['btnClear', 'btnUndo', 'btnRebet', 'btnRebet2'].forEach(id => $('#' + id).style.display = (phase === 'deal' || phase === 'peel') ? 'none' : '');
+  const pool = dealerPool();
+  $('#btnShowOne').disabled = !pool.length; $('#btnShowBoth').disabled = !pool.length;
+  const live = pool.length > 0;
+  $('#btnShowOne').classList.toggle('live', live); $('#btnShowBoth').classList.toggle('live', live);
+  $('#btnShowOne').title = pool.length ? "Peel one of the dealer's cards" : '';
+  $('#btnShowBoth').title = pool.length ? "Peel both of the dealer's cards" : '';
+  $$('#segPass button').forEach(b => b.disabled = !ok);
+  $('#btnNew').disabled = phase === 'deal' || phase === 'peel';
+}
+function renderRoad() {
+  const r = $('#road'); r.innerHTML = '';
+  const cap = 60, h = S.history.slice(-cap);
+  for (let i = 0; i < cap; i++) {
+    const b = document.createElement('div'); const it = h[i];
+    if (it) {
+      b.className = 'bead ' + it.o + (i === h.length - 1 ? ' last' : ''); b.textContent = it.o;
+      if (it.pp) { const d = document.createElement('i'); d.className = 'pp'; b.appendChild(d); }
+      if (it.bp) { const d = document.createElement('i'); d.className = 'bp'; b.appendChild(d); }
+    } else b.className = 'bead';
+    r.appendChild(b);
+  }
+}
+function renderStats() {
+  const n = S.hands, pct = v => n ? ' <small>' + (v / n * 100).toFixed(1) + '%</small>' : '';
+  $('#stats').innerHTML =
+    '<div><label>Hands played</label><b>' + n + '</b></div>' +
+    '<div><label>Player</label><b style="color:#8db8ff">' + S.P + '</b>' + pct(S.P) + '</div>' +
+    '<div><label>Banker</label><b style="color:#ff9f9a">' + S.B + '</b>' + pct(S.B) + '</div>' +
+    '<div><label>Tie</label><b style="color:#7fe0a5">' + S.T + '</b>' + pct(S.T) + '</div>' +
+    '<div><label>Player pairs</label><b>' + S.pp + '</b></div><div><label>Banker pairs</label><b>' + S.bp + '</b></div>';
+}
+/* ---------------------------------------------------------------- overlays */
+const PRESETS = [500, 1000, 5000, 10000];
+let startPick = 1000;
+function buildPresets(host, onPick, getSel) {
+  host.innerHTML = '';
+  PRESETS.forEach(v => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'preset'; b.dataset.v = v; b.textContent = '$' + v.toLocaleString('en-US');
+    b.addEventListener('click', () => onPick(v)); host.appendChild(b);
+  });
+}
+function markPresets(host, sel) { $$('.preset', host).forEach(b => b.classList.toggle('sel', +b.dataset.v === sel)); }
+function showStart() {
+  $('#ovStart').classList.add('show'); $('#ovBust').classList.remove('show');
+  $('#startCancel').style.display = S && S.bank >= S.min ? '' : 'none';
+  $('#inMin').value = S ? S.min : 10; $('#inMax').value = S ? S.max : 5000;
+  $('#custom').value = ''; $('#startErr').textContent = '';
+  markPresets($('#presets'), startPick);
+}
+function readNum(el) { const v = Number(el.value); return Number.isFinite(v) ? v : NaN; }
+function startGame() {
+  const min = readNum($('#inMin')), max = readNum($('#inMax'));
+  const cv = $('#custom').value.trim();
+  const bank = cv ? readNum($('#custom')) : startPick;
+  const err = m => { $('#startErr').textContent = m; };
+  if (!(min >= 1) || !(max >= 1) || min !== Math.floor(min) || max !== Math.floor(max)) return err('Enter whole dollar limits.');
+  if (max < min) return err('The table max must be at least the min.');
+  if (!(bank >= 1) || bank !== Math.floor(bank)) return err('Enter a whole dollar bankroll.');
+  if (bank < min) return err('Your bankroll must be at least the table minimum of ' + fmt(min) + '.');
+  newSession(bank, min, max);
+  freshTable(); $('#ovStart').classList.remove('show');
+}
+function freshTable() {
+  resetTable();
+  shoe = Baccarat.newShoe(); shown = shoe.length; updateShoe();
+  setStatus('Place your bets'); refresh(); renderRoad(); renderStats();
+}
+let rebuyPick = 1000;
+function showBust() {
+  if (!S || S.bank >= S.min || phase === 'deal' || phase === 'peel') return;
+  $('#bustMsg').textContent = 'Your bankroll of ' + fmt(S.bank) + ' is below the table minimum of ' + fmt(S.min) + '. Rebuy to keep playing or start a new session.';
+  $('#rebuyCustom').value = ''; $('#bustErr').textContent = ''; markPresets($('#rebuyPresets'), rebuyPick);
+  $('#ovBust').classList.add('show');
+}
+function rebuy() {
+  const cv = $('#rebuyCustom').value.trim();
+  const amt = cv ? readNum($('#rebuyCustom')) : rebuyPick;
+  if (!(amt >= 1) || amt !== Math.floor(amt)) { $('#bustErr').textContent = 'Enter a whole dollar amount.'; return; }
+  if (S.bank + amt < S.min) { $('#bustErr').textContent = 'That still leaves you under the ' + fmt(S.min) + ' minimum.'; return; }
+  S.bank = Baccarat.round2(S.bank + amt); S.start = Baccarat.round2(S.start + amt); saveS();
+  $('#ovBust').classList.remove('show'); refresh();
+  if (phase === 'result') nextHand();
+}
+function showSettings() {
+  $$('#segReveal button').forEach(b => b.classList.toggle('sel', b.dataset.v === settings.reveal));
+  $('#swAuto').checked = settings.auto; $('#swDealer').checked = !!settings.dealerAuto; $('#swFast').checked = !!settings.fast; $('#swSound').checked = settings.sound;
+  $('#setMin').value = S.min; $('#setMax').value = S.max;
+  const locked = phase === 'deal' || phase === 'peel';
+  $('#setMin').disabled = locked; $('#setMax').disabled = locked;
+  $('#setErr').textContent = ''; $('#ovSettings').classList.add('show');
+}
+function closeSettings() {
+  if (!($('#setMin').disabled)) {
+    const mn = readNum($('#setMin')), mx = readNum($('#setMax'));
+    if (!(mn >= 1) || !(mx >= mn) || mn !== Math.floor(mn) || mx !== Math.floor(mx)) { $('#setErr').textContent = 'Limits must be whole dollars with max at least min.'; return; }
+    if (mn !== S.min || mx !== S.max) {
+      S.min = mn; S.max = mx; saveS();
+      for (const k in bets) if (bets[k] > mx) bets[k] = mx;
+      betLog = []; renderPiles();
+    }
+  }
+  $('#ovSettings').classList.remove('show'); refresh();
+  if (S.bank < S.min && phase === 'bet') showBust();
+}
+
+/* ---------------------------------------------------------------- wiring */
+function buildChips() {
+  const h = $('#chips'); h.innerHTML = '';
+  CHIPS.forEach(v => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = v; b.style.setProperty('--cc', CHIP_COLOR[v]);
+    b.innerHTML = '<span>' + (v >= 1000 ? '1K' : v) + '</span>'; b.setAttribute('aria-label', '$' + v + ' chip');
+    b.addEventListener('click', () => { selChip = v; sfx('chip'); refresh(); });
+    h.appendChild(b);
+  });
+}
+window.addEventListener('resize', fit);
+function init() {
+  tex.back = buildBack(); tex.backURL = tex.back.toDataURL();
+  buildChips(); fit();
+  buildPresets($('#presets'), v => { startPick = v; $('#custom').value = ''; markPresets($('#presets'), v); });
+  buildPresets($('#rebuyPresets'), v => { rebuyPick = v; $('#rebuyCustom').value = ''; markPresets($('#rebuyPresets'), v); });
+  $('#custom').addEventListener('input', () => markPresets($('#presets'), $('#custom').value ? -1 : startPick));
+  $('#rebuyCustom').addEventListener('input', () => markPresets($('#rebuyPresets'), $('#rebuyCustom').value ? -1 : rebuyPick));
+  $('#startGo').addEventListener('click', startGame);
+  $('#startCancel').addEventListener('click', () => $('#ovStart').classList.remove('show'));
+  $('#btnNew').addEventListener('click', showStart);
+  $('#bustGo').addEventListener('click', rebuy);
+  $('#bustNew').addEventListener('click', showStart);
+  $('#btnSettings').addEventListener('click', () => S ? showSettings() : 0);
+  $('#setClose').addEventListener('click', closeSettings);
+  $$('#segReveal button').forEach(b => b.addEventListener('click', () => { settings.reveal = b.dataset.v; saveSettings(); $$('#segReveal button').forEach(x => x.classList.toggle('sel', x === b)); }));
+  $('#swAuto').addEventListener('change', e => { settings.auto = e.target.checked; saveSettings(); if (settings.auto && round && round.joshTurn) quickFlip(pending(round.joshTurn)); });
+  $('#swDealer').addEventListener('change', e => { settings.dealerAuto = e.target.checked; saveSettings(); if (settings.dealerAuto && round && round.dealerTurn && !round.joshTurn) show(2); });
+  $('#swFast').addEventListener('change', e => { settings.fast = e.target.checked; saveSettings(); });
+  $('#swSound').addEventListener('change', e => { settings.sound = e.target.checked; saveSettings(); sfx('chip'); });
+  $('#btnClear').addEventListener('click', clearBets);
+  $('#btnUndo').addEventListener('click', undo);
+  $('#btnRebet').addEventListener('click', () => rebet(1));
+  $('#btnRebet2').addEventListener('click', () => rebet(2));
+  $('#btnDeal').addEventListener('click', deal);
+  $('#btnSkip').addEventListener('click', skipMine);
+  $('#btnReveal').addEventListener('click', revealAll);
+  $('#btnShowOne').addEventListener('click', () => show(1));
+  $('#btnShowBoth').addEventListener('click', () => show(2));
+  $$('#segPass button').forEach(b => b.addEventListener('click', () => {
+    passPick = b.dataset.v; $$('#segPass button').forEach(x => x.classList.toggle('sel', x === b));
+  }));
+  $('#passP').addEventListener('click', () => finishPassChoice('P'));
+  $('#passB').addEventListener('click', () => finishPassChoice('B'));
+  $('#passBoth').addEventListener('click', () => finishPassChoice('both'));
+  $('#passCancel').addEventListener('click', () => finishPassChoice(null));
+  window.__baccaratTest = {
+    setUpcoming: function (dealOrder) {
+      const cards = dealOrder.map(c => ({ r: c.r, s: c.s || 'S', v: Baccarat.cardValue(c.r) }));
+      shoe = cards.slice().reverse(); shown = shoe.length; updateShoe();
+    },
+    phase: () => phase,
+    mode: () => modeName,
+    items: () => round ? round.items.map(i => ({ side: i.side, idx: i.idx, revealed: !!i.revealed, holder: i.holder, zone: round.zone[i.side], dealt: !!i.el, rank: i.card.r })) : [],
+    turn: () => round ? { josh: !!round.joshTurn, dealer: !!round.dealerTurn } : null,
+    settings: () => Object.assign({}, settings),
+    setSettings: p => { Object.assign(settings, p); saveSettings(); },
+    setPassPick: v => { passPick = v; $$('#segPass button').forEach(x => x.classList.toggle('sel', x.dataset.v === v)); },
+    show: n => show(n),
+    dealerPending: () => dealerPool().length,
+    lastPeel: () => lastPeel ? { drama: lastPeel.drama, ms: lastPeel.ms, rank: lastPeel.rank, value: lastPeel.value, side: lastPeel.side } : null,
+    peeling: () => !!(P && P.item && P.item.holder === 'dealer'),
+    bank: () => S ? S.bank : null,
+    spotPoint: k => {
+      let x, y;
+      if (L.bands[k]) { const b = L.bands[k], q = ept((b[0] + b[1]) / 2, k === 'tie' ? -b[2] * .5 : -b[2] * .6); x = q[0]; y = q[1]; }
+      else { x = L.circ[k][0]; y = L.circ[k][1]; }
+      const r = $('#stage').getBoundingClientRect();
+      return { x: r.left + x * scale, y: r.top + y * scale };
+    }
+  };
+  if (!S) showStart();
+  else { refresh(); renderRoad(); renderStats(); updateShoe(); setStatus('Place your bets'); if (S.bank < S.min) showBust(); }
+}
+init();
+})();
+</script>
+</body>
+</html>
