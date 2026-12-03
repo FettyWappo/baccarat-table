@@ -243,6 +243,16 @@ details.rules[open] summary::after{content:"-"}
   .result .rh{font-size:19px}
   .result .rl{font-size:11.5px;line-height:1.35}
 }
+.flip-badge{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:70;pointer-events:none;opacity:0;transition:opacity .2s;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f3e3b6;background:rgba(20,12,8,.88);border:1px solid rgba(236,213,146,.55);border-radius:99px;padding:7px 14px;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.flip-badge.show{opacity:1}
+.flip-badge.me{color:#2a1d02;background:#e2c26c;border-color:#fff1b8}
+.turn-banner{position:fixed;left:50%;top:92px;transform:translateX(-50%) scale(.9);z-index:75;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s;font:800 20px/1 system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:#d6361f;border:2px solid #ffd7a0;border-radius:14px;padding:12px 22px;box-shadow:0 8px 28px rgba(0,0,0,.6),0 0 0 0 rgba(255,120,80,.8);white-space:nowrap}
+.turn-banner.show{opacity:1;transform:translateX(-50%) scale(1);animation:turnpulse 1s ease-in-out infinite}
+@keyframes turnpulse{0%,100%{box-shadow:0 8px 28px rgba(0,0,0,.6),0 0 0 0 rgba(255,120,80,.85)}50%{box-shadow:0 8px 28px rgba(0,0,0,.6),0 0 0 14px rgba(255,120,80,0)}}
+body.myturn .card.peelable{animation:myturnglow .8s ease-in-out infinite}
+@keyframes myturnglow{0%,100%{transform:scale(1);box-shadow:0 3px 10px rgba(0,0,0,.5),0 0 0 3px rgba(255,120,80,.8)}50%{transform:scale(1.06);box-shadow:0 3px 10px rgba(0,0,0,.5),0 0 22px 7px rgba(255,150,90,1)}}
+@media (max-width:719px){.flip-badge{top:52px;font-size:11px}.turn-banner{top:84px;font-size:17px;padding:10px 16px}}
+@media (prefers-reduced-motion:reduce){.turn-banner.show,body.myturn .card.peelable{animation:none}}
 @media (prefers-reduced-motion:reduce){.card.peelable,.card.peelable::after,.sh-btn.live{animation:none}}
 </style>
 </head>
@@ -350,6 +360,8 @@ details.rules[open] summary::after{content:"-"}
 </div>
 
 <canvas id="peelCanvas"></canvas>
+<div class="flip-badge" id="flipBadge" aria-live="polite"></div>
+<div class="turn-banner" id="turnBanner" role="alert" aria-live="assertive"></div>
 <div class="toast" id="toast"></div>
 
 <div class="overlay" id="ovStart"><div class="dlg">
@@ -771,6 +783,7 @@ function openOverlay(item) {
   pc.style.width = (cw + 2 * pad) + 'px'; pc.style.height = (ch + 2 * pad) + 'px';
   pc.style.left = (r.left - pad) + 'px'; pc.style.top = (r.top - pad) + 'px'; pc.style.display = 'block';
   el.style.opacity = '0';
+  turnClear();
   P = { item: item, rect: r, cw: cw, ch: ch, pad: pad, g: { x: cw, y: ch }, n: { x: -.7, y: -.7 }, c: 0, L: 1, drag: null, busy: false };
 }
 function closeOverlay() {
@@ -785,6 +798,7 @@ function maxProj(g, n, cw, ch) {
 }
 function renderPeel() {
   if (!P) return;
+  if (!P.mirror) peelOut();
   const { cw, ch, pad, g, n, c, item } = P;
   const x = pc.getContext('2d');
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, pc.width, pc.height);
@@ -850,13 +864,16 @@ async function completeFlip(ms) {
   P.busy = true; P.drag = null;
   sfx('flip');
   await tween(P.c, P.L, ms || 260);
+  if (P && !P.mirror) peelEnd(item, 'flip');
   closeOverlay();
   finishReveal(item);
 }
 async function springBack() {
   if (!P) return;
   P.busy = true; P.drag = null;
+  const it = P.item;
   await tween(P.c, 0, 220);
+  if (P && !P.mirror) peelEnd(it, 'cancel');
   closeOverlay();
 }
 async function nudge() {
@@ -864,7 +881,9 @@ async function nudge() {
   P.busy = true; P.drag = null;
   P.g = { x: P.cw, y: P.ch }; P.n = { x: -P.cw / Math.hypot(P.cw, P.ch), y: -P.ch / Math.hypot(P.cw, P.ch) };
   P.L = maxProj(P.g, P.n, P.cw, P.ch);
+  const it = P.item;
   await tween(0, P.L * .16, 260); await tween(P.L * .16, 0, 260);
+  if (P && !P.mirror) peelEnd(it, 'cancel');
   closeOverlay();
 }
 function autoFlip(item, ms) {
@@ -1178,7 +1197,7 @@ function layoutGroups() {
   for (const side of ['P', 'B']) {
     const g = $('#hand' + side); if (!g) continue;
     zoneOf(side).appendChild(g);
-    $('.who', g).textContent = round.holder[side] === 'josh' ? 'YOU' : 'DEALER';
+    $('.who', g).textContent = round.holder[side] === 'josh' ? 'YOU' : (round.holder[side] === 'remote' ? String(round.flip.name || 'Guest').toUpperCase() : 'DEALER');
   }
   near.classList.toggle('two', near.children.length > 1);
   far.classList.toggle('two', far.children.length > 1);
@@ -1205,6 +1224,7 @@ async function dealCardTo(item) {
     await c.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(-24deg) scale(.6)', opacity: .7 }, { transform: 'none', opacity: 1 }],
       { duration: fast ? 160 : 320, easing: 'cubic-bezier(.2,.8,.25,1)' }).finished;
   } catch (e) {}
+  item.settled = true;
 }
 async function moveSides(sides, to) {
   const groups = ['P', 'B'].map(s => $('#hand' + s)).filter(Boolean);
@@ -1391,11 +1411,13 @@ async function deal(sitting) {
   shown = shoe.length; updateShoe();
   return startRound(pick, sitting, res);
 }
-async function startRound(pick, sitting, res) {
+async function startRound(pick, sitting, res, flip) {
   if (!sitting) { S.lastBets = Object.assign({}, bets); saveS(); }
+  turnClear();
   phase = 'deal';
   const g = ++gen;
-  round = { gen: g, res: res, holder: { P: pick.P ? 'josh' : 'dealer', B: pick.B ? 'josh' : 'dealer' }, zone: { P: 'far', B: 'far' },
+  round = { gen: g, res: res, flip: flip || null, mir: null, mirEnd: [], mirRv: new Set(),
+    holder: flip ? (flip.me ? { P: 'josh', B: 'josh' } : { P: 'remote', B: 'remote' }) : { P: pick.P ? 'josh' : 'dealer', B: pick.B ? 'josh' : 'dealer' }, zone: { P: 'far', B: 'far' },
     items: res.order.map((o, i) => ({ side: o.side, idx: o.idx, card: o.card, order: i, el: null, revealed: false })),
     waiters: [], queue: Promise.resolve(), revealAll: false, joshTurn: null, dealerTurn: null, net: null, sitOut: sitting };
   round.items.forEach(i => i.holder = round.holder[i.side]);
@@ -1403,15 +1425,19 @@ async function startRound(pick, sitting, res) {
   $('#zoneFar').appendChild(makeGroup('P')); $('#zoneFar').appendChild(makeGroup('B'));
   layoutGroups();
   setStatus(sitting ? 'You are sitting out this hand' : 'No more bets'); refresh();
+  if (flip) toast(flip.me ? 'You are flipping this hand.' : flip.name + ' is flipping this hand.');
   for (const it of round.items.slice(0, 4)) { await dealCardTo(it); refresh(); await sleep(settings.fast ? 60 : 170); if (!round || round.gen !== g) return; }
   // Banker stays with the dealer, Player comes toward Josh unless Josh took Banker
   const mine = ['P', 'B'].filter(s => round.holder[s] === 'josh');
-  const toNear = mine.length ? mine : ['P'];
+  const toNear = flip ? ['P', 'B'] : (mine.length ? mine : ['P']);
   await sleep(settings.fast ? 80 : 300);
-  if (mine.length) setStatus(mine.length === 2 ? 'The dealer passes you both hands' : 'The dealer passes you the ' + SIDE_NAME[mine[0]] + ' cards');
+  if (flip) setStatus(flip.me ? 'The dealer passes you both hands. You flip the cards this hand.' : flipLabel() + '. Watch the cards.');
+  else if (mine.length) setStatus(mine.length === 2 ? 'The dealer passes you both hands' : 'The dealer passes you the ' + SIDE_NAME[mine[0]] + ' cards');
   await moveSides(toNear, 'near');
   if (!round || round.gen !== g) return;
   phase = 'peel'; refresh();
+  if (flip && !flip.me) mirrorLoop(g);
+  if (flip && flip.me) peelHeartbeat(g);
   await runStage(round.items.slice(0, 4), g);
   for (const it of round.items.slice(4)) {
     if (!round || round.gen !== g) return;
@@ -1425,7 +1451,15 @@ async function startRound(pick, sitting, res) {
   settleRound();
 }
 async function runStage(list, g) {
-  const mine = list.filter(i => i.holder === 'josh'), his = list.filter(i => i.holder === 'dealer');
+  const mine = list.filter(i => i.holder === 'josh'), his = list.filter(i => i.holder === 'dealer'), rem = list.filter(i => i.holder === 'remote');
+  if (rem.length) {
+    round.remoteTurn = rem;
+    setStatus(flipLabel() + '. Watch the cards.');
+    refresh();
+    await waitFor(rem);
+    if (!round || round.gen !== g) return;
+    round.remoteTurn = null;
+  }
   if (mine.length) {
     round.joshTurn = mine;
     mine.forEach(i => { i.canPeel = true; if (i.el) i.el.classList.add('peelable'); });
@@ -1434,9 +1468,11 @@ async function runStage(list, g) {
       ? (dealerLeft ? 'Squeeze your cards, or Show one / Show both to peel the dealer\'s.' : 'Squeeze your cards.')
       : (dealerLeft ? 'Squeeze your card, or Show one / Show both to peel the dealer\'s.' : 'Squeeze your card'));
     refresh();
+    if (round.flip && round.flip.me) turnAlert();
     if (settings.auto || round.revealAll) quickFlip(mine);
     await waitFor(mine);
     if (!round || round.gen !== g) return;
+    turnClear();
     round.joshTurn = null;
   }
   if (his.length) {
@@ -1499,6 +1535,7 @@ function settleRound() {
 }
 function nextHand() {
   if (phase !== 'result') return;
+  turnClear();
   phase = 'bet'; round = null;
   $('#zoneFar').innerHTML = ''; $('#zoneNear').innerHTML = ''; $('#result').classList.remove('show');
   bets = emptyBets(); betLog = [];
@@ -1506,7 +1543,7 @@ function nextHand() {
   setStatus('Place your bets'); renderPiles(); refresh();
 }
 function resetTable() {
-  gen++; round = null; phase = 'bet'; P && closeOverlay();
+  gen++; round = null; phase = 'bet'; turnClear(); P && closeOverlay();
   if (P) closeOverlay(); $('#rvLabel').classList.remove('show');
   $('#zoneFar').innerHTML = ''; $('#zoneNear').innerHTML = ''; $('#result').classList.remove('show');
   bets = emptyBets(); betLog = []; renderPiles();
@@ -1540,7 +1577,9 @@ function refresh() {
   const inPlay = !!(round && phase === 'peel');
   const mineLeft = inPlay && round.joshTurn && pending(round.joshTurn).length > 0;
   $('#btnSkip').style.display = mineLeft ? '' : 'none';
-  $('#btnReveal').style.display = inPlay && round.items.some(i => i.el && !i.revealed) ? '' : 'none';
+  const watching = inPlay && round.flip && !round.flip.me && !round.flip.gone;
+  $('#btnReveal').style.display = inPlay && !watching && round.items.some(i => i.el && !i.revealed) ? '' : 'none';
+  flipBadgeUpdate();
   const so = $('#btnSitOut');
   so.disabled = !ok || (phase === 'bet' && t > 0);
   so.title = so.disabled && ok ? 'Clear your bets first to sit out' : 'Deal a hand and just watch, with no bet';
@@ -1653,6 +1692,173 @@ function closeSettings() {
 }
 
 
+
+/* ---------------------------------------------------------------- flipper: who flips, live mirror, turn alert */
+const alertStat = { beeps: 0, vibes: 0, skipped: 0, sent: 0, recv: 0 };
+let gestured = false;
+['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => window.addEventListener(ev, () => { gestured = true; }, true));
+const r3 = v => Math.round(v * 1000) / 1000;
+function flipLabel() { return round && round.flip ? (round.flip.me ? "You're flipping" : round.flip.name + ' is flipping') : ''; }
+function flipBadgeUpdate() {
+  const e = $('#flipBadge'); if (!e) return;
+  const on = !!(round && round.flip && !round.flip.gone && (phase === 'deal' || phase === 'peel'));
+  e.classList.toggle('show', on); e.classList.toggle('me', on && round.flip.me);
+  e.textContent = on ? flipLabel() : '';
+}
+function flipFromMsg(m) {
+  if (!MP || typeof m.flip !== 'string' || !m.flip) return null;
+  const me = MP.host ? m.flip === 'me' : m.flip === (MP.peer && MP.peer.id);
+  return { id: m.flip, me: me, name: String(m.flipName || 'Guest').slice(0, 16), gone: false };
+}
+function mpPickFlipper() {
+  const ids = Object.keys(MP.players);
+  if (ids.length < 2) return null;
+  let elig = ids.filter(id => MP.players[id].state === 'ready');
+  if (!elig.length) elig = ids;
+  const at = ids.indexOf(MP.lastFlip);
+  for (let k = 1; k <= ids.length; k++) { const id = ids[(at + k + ids.length) % ids.length]; if (elig.includes(id)) return id; }
+  return ids[0];
+}
+// ---- sending (flipper)
+let lastPeelSend = 0, peelSendT = null;
+function mpSendPeel(msg) {
+  if (!MP || !MP.opened) return;
+  msg.t = 'peel'; msg.h = MP.hand; alertStat.sent++;
+  if (MP.host) { for (const id in MP.conns) { const c = MP.conns[id]; if (c.open) c.send(msg); } }
+  else if (MP.conn && MP.conn.open) MP.conn.send(msg);
+}
+function revealedList() { return round ? round.items.filter(i => i.revealed).map(i => i.order) : []; }
+function peelOut() {
+  if (!MP || !round || !round.flip || !round.flip.me || !P || P.mirror) return;
+  const now = performance.now();
+  const go = () => {
+    peelSendT = null; lastPeelSend = performance.now();
+    if (!P || P.mirror || !round || !round.flip || !round.flip.me) return;
+    mpSendPeel({ k: 'm', i: P.item.order, gx: r3(P.g.x / P.cw), gy: r3(P.g.y / P.ch), nx: r3(P.n.x), ny: r3(P.n.y), p: r3(P.L > 0 ? P.c / P.L : 0) });
+  };
+  if (now - lastPeelSend >= 36) { clearTimeout(peelSendT); go(); }
+  else if (!peelSendT) peelSendT = setTimeout(go, 36 - (now - lastPeelSend));
+}
+function peelEnd(item, how) {
+  if (!MP || !round || !round.flip || !round.flip.me) return;
+  clearTimeout(peelSendT); peelSendT = null;
+  if (P && P.item === item) mpSendPeel({ k: 'm', i: item.order, gx: r3(P.g.x / P.cw), gy: r3(P.g.y / P.ch), nx: r3(P.n.x), ny: r3(P.n.y), p: how === 'flip' ? 1 : 0 });
+  mpSendPeel({ k: 'e', i: item.order, e: how, rv: revealedList() });
+}
+function peelHeartbeat(g) {
+  const iv = setInterval(() => {
+    if (!round || round.gen !== g || phase === 'result' || !MP) { clearInterval(iv); return; }
+    mpSendPeel({ k: 'rv', rv: revealedList() });
+  }, 1500);
+}
+// ---- receiving (everyone who is not flipping): the same card, the same peel, live
+function mirrorMsg(d) {
+  if (!round || !round.flip || round.flip.me || round.flip.gone || !MP || d.h !== MP.hand) return;
+  alertStat.recv++;
+  const i = Math.floor(+d.i);
+  if (Array.isArray(d.rv)) d.rv.forEach(x => { x = Math.floor(+x); if (x >= 0 && x < 6) round.mirRv.add(x); });
+  if (d.k === 'm' && i >= 0 && i < 6) {
+    const num = v => Number.isFinite(+v) ? +v : 0;
+    round.mir = { i: i, gx: clamp(num(d.gx), 0, 1), gy: clamp(num(d.gy), 0, 1), nx: clamp(num(d.nx), -1, 1), ny: clamp(num(d.ny), -1, 1), p: clamp(num(d.p), 0, 1) };
+  } else if (d.k === 'e' && i >= 0 && i < 6 && (d.e === 'flip' || d.e === 'cancel')) round.mirEnd.push({ i: i, e: d.e });
+}
+function mirrorLoop(g) {
+  let last = performance.now();
+  const tick = now => {
+    if (!round || round.gen !== g || !round.flip || round.flip.gone || phase === 'result') return;
+    const dt = Math.min(100, now - last); last = now;
+    // 1. apply the newest move to the overlay
+    const m = round.mir;
+    if (m && !(P && (P.fin || (P.item.order !== m.i)))) {
+      const it = round.items[m.i];
+      if (it && it.el && it.settled && !it.revealed && phase === 'peel') {
+        if (!P && !it.flipping) { openOverlay(it); P.mirror = true; P.busy = true; it.flipping = true; }
+        if (P && P.item === it) {
+          const n = Math.hypot(m.nx, m.ny) || 1;
+          P.g = { x: m.gx * P.cw, y: m.gy * P.ch }; P.n = { x: m.nx / n, y: m.ny / n };
+          P.L = maxProj(P.g, P.n, P.cw, P.ch); P.tc = m.p * P.L;
+          round.mir = null;
+        }
+      }
+    }
+    // 2. glide toward the target so 30 updates a second look smooth
+    if (P && P.mirror && !P.fin && P.tc != null) {
+      const k = 1 - Math.exp(-dt / 45);
+      const nc = P.c + (P.tc - P.c) * k;
+      if (Math.abs(nc - P.c) > 0.02 || Math.abs(P.tc - P.c) > 0.02) { P.c = Math.abs(P.tc - nc) < 0.3 ? P.tc : nc; renderPeel(); }
+    }
+    // 3. the flipper finished or let go of a card
+    if (round.mirEnd.length) {
+      const e = round.mirEnd[0], it = round.items[e.i];
+      if (!it) round.mirEnd.shift();
+      else if (it.revealed) round.mirEnd.shift();
+      else if (P && P.mirror && P.item === it && !P.fin && !(round.mir && round.mir.i === e.i)) {
+        round.mirEnd.shift(); P.fin = true;
+        if (e.e === 'flip') { const to = P.L; tween(P.c, to, 170).then(() => { if (P && P.item === it) closeOverlay(); it.flipping = false; if (round && round.gen === g) finishReveal(it); }); }
+        else tween(P.c, 0, 170).then(() => { if (P && P.item === it) closeOverlay(); it.flipping = false; });
+      } else if (!(P && P.item === it) && !(round.mir && round.mir.i === e.i)) {
+        round.mirEnd.shift();
+        if (e.e === 'flip' && it.el) finishReveal(it);
+      }
+    }
+    // 4. safety net: anything the flipper reports as face up is face up here too
+    if (round.mirRv.size) {
+      round.mirRv.forEach(x => {
+        const it = round.items[x];
+        if (it && it.el && !it.revealed && !(P && P.item === it)) { it.flipping = false; finishReveal(it); }
+        else if (it && it.revealed) round.mirRv.delete(x);
+        else if (it && P && P.item === it && !P.fin && !(round.mir && round.mir.i === x) && !round.mirEnd.some(q => q.i === x)) round.mirEnd.push({ i: x, e: 'flip' });
+      });
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+// the flipper left mid hand: the dealer finishes the hand so nobody is stuck waiting
+function flipperGone(leaving) {
+  if (!round || !round.flip || round.flip.gone || round.flip.me) return;
+  if (phase !== 'deal' && phase !== 'peel') return;
+  round.flip.gone = true;
+  const nm = round.flip.name;
+  if (P && P.mirror) { P.item.flipping = false; closeOverlay(); }
+  round.items.forEach(i => { if (i.holder === 'remote') { i.holder = 'dealer'; if (i.flipping && !i.revealed && !(P && P.item === i)) i.flipping = false; } });
+  toast(leaving ? 'You left the table. The dealer finishes this hand.' : nm + ' left the table. The dealer finishes this hand.');
+  flipBadgeUpdate();
+  if (phase === 'peel') setTimeout(() => { if (round && round.flip && round.flip.gone) show(2); }, 200);
+  refresh();
+}
+function flipperCheck(list) {
+  if (!round || !round.flip || round.flip.me || round.flip.gone) return;
+  if (!list.some(p => p.id === round.flip.id)) flipperGone(false);
+}
+// ---- turn alert for the player who has to flip
+function turnAlert() {
+  const b = $('#turnBanner');
+  b.textContent = 'Your turn to flip'; b.classList.add('show'); document.body.classList.add('myturn');
+  try { if (navigator.vibrate && (gestured || (navigator.userActivation && navigator.userActivation.hasBeenActive))) { navigator.vibrate([220, 90, 220]); alertStat.vibes++; } } catch (e) {}
+  alertBeep();
+}
+function turnClear() {
+  const b = $('#turnBanner'); if (b) b.classList.remove('show');
+  document.body.classList.remove('myturn');
+}
+function alertBeep() {
+  if (!gestured) { alertStat.skipped++; return; }
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    [880, 1175].forEach((fr, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = fr;
+      const st = t0 + i * 0.16;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.22, st + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.15);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + 0.17);
+    });
+    alertStat.beeps++;
+  } catch (e) {}
+}
+
 /* ---------------------------------------------------------------- multiplayer (peer to peer, host deals) */
 // The host's browser owns the shoe. Everyone else connects straight to the host (WebRTC through PeerJS's free
 // public broker). Each player keeps their own bankroll, bets, squeeze and dealer peels; only the cards are shared.
@@ -1713,14 +1919,15 @@ function mpApplyDeal(m) {
   shown = m.left; updateShoe();
   if (m.fresh) toast('New shoe. Eight decks shuffled.');
   const res = cardsToRes(m.cards);
-  if (phase === 'wait') { const p = MP.pend; MP.pend = null; startRound(p.pick, p.sitting, res); return; }
+  const flip = flipFromMsg(m);
+  if (phase === 'wait') { const p = MP.pend; MP.pend = null; startRound(p.pick, p.sitting, res, flip); return; }
   if (phase === 'deal' || phase === 'peel') { toast('The table dealt hand ' + m.hand + ' while you were finishing yours.'); mpSync(true); return; }
   if (phase === 'result') { nextHand(); }
   if (phase !== 'bet') return;
   if (total() > 0) { MP.held = bets; bets = emptyBets(); betLog = []; renderPiles(); }
   toast('The table dealt. You are sitting out this hand.');
   const pk = passPick;
-  startRound({ P: pk === 'P' || pk === 'both', B: pk === 'B' || pk === 'both' }, true, res);
+  startRound({ P: pk === 'P' || pk === 'both', B: pk === 'B' || pk === 'both' }, true, res, flip);
 }
 // ---- host side
 function mpHostChanged() {
@@ -1744,7 +1951,10 @@ function mpHostDeal() {
   if (shoe.length < Baccarat.RESHUFFLE_AT) { shoe = Baccarat.newShoe(); fresh = true; }
   const res = Baccarat.dealRound(shoe);
   MP.hand++;
-  const m = { t: 'deal', hand: MP.hand, cards: res.order.map(o => ({ r: o.card.r, s: o.card.s })), left: shoe.length, fresh: fresh };
+  const fid = mpPickFlipper();
+  MP.lastFlip = fid; MP.flip = fid ? { hand: MP.hand, id: fid } : null;
+  const m = { t: 'deal', hand: MP.hand, cards: res.order.map(o => ({ r: o.card.r, s: o.card.s })), left: shoe.length, fresh: fresh,
+    flip: fid, flipName: fid ? String(MP.players[fid].name || 'Guest').slice(0, 16) : '' };
   for (const id in MP.conns) { const c = MP.conns[id]; if (c.open) c.send(m); }
   mpApplyDeal(m);
 }
@@ -1755,6 +1965,11 @@ function mpHostOnConn(c) {
   });
   c.on('data', d => {
     if (!d || typeof d !== 'object' || !MP || !MP.conns[c.peer]) return;
+    if (d.t === 'peel') {
+      if (!MP.flip || MP.flip.id !== c.peer || d.h !== MP.hand) return;
+      for (const id in MP.conns) { const o = MP.conns[id]; if (id !== c.peer && o.open) o.send(d); }
+      mirrorMsg(d); return;
+    }
     if (d.t === 'hello' || d.t === 'status') {
       const p = d.p || {};
       const prev = MP.players[c.peer];
@@ -1819,6 +2034,7 @@ async function mpJoin(code) {
       if (d.t === 'welcome') { MP.hand = +d.hand || 0; shown = +d.left || shown; updateShoe(); mpOpened(); try { history.replaceState(null, '', shareURL(code)); } catch (e) {} mpSync(true); }
       else if (d.t === 'roster') { MP.roster = Array.isArray(d.players) ? d.players.slice(0, MP_MAX) : []; renderTable(); }
       else if (d.t === 'deal') mpApplyDeal(d);
+      else if (d.t === 'peel') mirrorMsg(d);
       else if (d.t === 'full') { mpLeave(true); mpErr('That table is full (' + MP_MAX + ' players).'); }
     });
     c.on('close', () => { if (MP && MP.conn === c) { mpLeave(true); toast('The host closed the table. You are playing solo again.'); } });
@@ -1832,6 +2048,7 @@ function mpLeave(quiet) {
   if (!MP) return;
   const m = MP; MP = null;
   clearTimeout(m.dealT);
+  flipperGone(true);
   try { if (m.conn) m.conn.close(); } catch (e) {}
   try { for (const id in (m.conns || {})) m.conns[id].close(); } catch (e) {}
   try { m.peer.destroy(); } catch (e) {}
@@ -1855,6 +2072,7 @@ function renderTable() {
   if (!MP || !MP.opened) return;
   $('#mpCodeShow').textContent = MP.code;
   const list = MP.host ? mpRoster() : MP.roster;
+  flipperCheck(list);
   const meId = MP.host ? 'me' : (MP.peer && MP.peer.id);
   $('#mpPlayers').innerHTML = list.map(p => {
     const me = p.id === meId;
@@ -1983,6 +2201,13 @@ function init() {
     mp: () => MP ? { host: MP.host, code: MP.code, opened: !!MP.opened, hand: MP.hand, roster: (MP.host ? mpRoster() : MP.roster), state: mpState() } : null,
     result: () => round ? { o: round.res.outcome, p: round.res.pTotal, b: round.res.bTotal, cards: round.res.order.map(o => o.card.r + o.card.s) } : null,
     sitOut: () => !!(round && round.sitOut),
+    flip: () => round && round.flip ? { me: !!round.flip.me, name: round.flip.name, id: round.flip.id, gone: !!round.flip.gone, hand: MP ? MP.hand : null } : null,
+    badge: () => { const e = $('#flipBadge'); return { show: e.classList.contains('show'), text: e.textContent }; },
+    alert: () => ({ banner: $('#turnBanner').classList.contains('show'), text: $('#turnBanner').textContent, myturn: document.body.classList.contains('myturn'), beeps: alertStat.beeps, vibes: alertStat.vibes, beepSkipped: alertStat.skipped }),
+    peelState: () => P ? { order: P.item.order, prog: P.L > 0 ? P.c / P.L : 0, mirror: !!P.mirror, gx: P.g.x / P.cw, gy: P.g.y / P.ch, nx: P.n.x, ny: P.n.y } : null,
+    peelSent: () => alertStat.sent,
+    peelRecv: () => alertStat.recv,
+    itemStates: () => round ? round.items.map(i => ({ rev: !!i.revealed, el: !!i.el, holder: i.holder })) : [],
     spotPoint: k => {
       let x, y;
       if (L.bands[k]) { const b = L.bands[k], q = ept((b[0] + b[1]) / 2, k === 'tie' ? -b[2] * .5 : -b[2] * .6); x = q[0]; y = q[1]; }
